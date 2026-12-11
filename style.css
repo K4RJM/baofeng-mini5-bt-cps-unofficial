@@ -351,3 +351,15 @@ dialog#radioBookmarkDialog{width:min(27rem,94vw);padding:18px}
 .rt950-config:has(.rt950-stations) .rt950-group:last-child{grid-column:1/-1}
 .rt950-config:has(.rt950-stations) .rt950-group:last-child .rt950-form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
 @media(max-width:480px){.rt950-fields label{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+
+#uv32FirmwareUpdate[hidden],#uv32FirmwareDialog [hidden]{display:none}
+.workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto auto minmax(12em,1fr) auto auto}
+#uv32FirmwareDialog{width:min(44rem,94vw);max-height:92dvh;overflow:auto}
+#uv32FirmwareDialog:has(iframe){width:min(54rem,96vw)}
+#uv32FirmwareDialog iframe{display:block;width:100%;height:min(65dvh,42rem);border:1px solid var(--border);border-radius:7px}
+#uv32FirmwareDialog li{margin:.4em 0}
+#uv32FirmwareDialog .dialog-actions{flex-wrap:wrap}
+@media(max-width:1199px){
+ .workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}
+ #uv32FirmwareUpdate{grid-column:1/-1;grid-row:3;justify-self:start}
+}

@@ -1,0 +1,85 @@
+// Entries are ordered newest first. Each summary describes the change in that release.
+const releases=[
+  ['1.1.4','Larger secondary channel readout, with its text and bank row higher on the screen.'],
+  ['1.1.3','More space between the upper S-meter and the yellow divider during reception.'],
+  ['1.1.2','The active frequency is centered between the channel name and the bank/channel row.'],
+  ['1.1.1','Shorter active channel-name lettering and higher frequency and bank rows.'],
+  ['1.1','Program the eight key assignments, GPS systems, scan resume delay and APRS beacon settings from Ham-Rx.']
+];
+export const latestVersion=releases[0][0];
+const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html';
+
+function versionParts(version){
+  if(typeof version!=='string'||!/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(version))return null;
+  const [major,minor,patch=0]=version.split('.').map(Number);
+  return [major,minor,patch];
+}
+export function firmwareChanges(version){
+  const installed=versionParts(version);
+  if(!installed)return [];
+  return releases.filter(([release])=>{
+    const parts=versionParts(release);
+    for(let i=0;i<3;i++)if(parts[i]!==installed[i])return parts[i]>installed[i];
+    return false;
+  });
+}
+
+export function installFirmwareUpdates({document:d,menu,backup,getVersion,releaseBluetooth,afterWrite}){
+  const $=id=>d.getElementById(id);
+  const banner=$('uv32FirmwareUpdate'),dialog=$('uv32FirmwareDialog');
+  const start=$('uv32FirmwareInstall'),close=$('uv32FirmwareClose');
+  const review=$('uv32FirmwareReview'),loader=$('uv32FirmwareLoader'),message=$('uv32FirmwareMessage');
+  let frame=null;
+  const api=()=>frame?.contentWindow?.HamRxClassicFlash;
+  function preventUnload(event){
+    if(api()?.getState().busy){event.preventDefault();event.returnValue='';}
+  }
+  function openReview(){
+    const version=getVersion(),changes=firmwareChanges(version);
+    const manual=!versionParts(version);
+    $('uv32FirmwareTitle').textContent=changes.length?'Firmware update available':'UV-32 firmware';
+    $('uv32FirmwareVersions').textContent=(manual?'Installed firmware unidentified':'Installed: Classic v'+version)+' · Available: Classic v'+latestVersion;
+    $('uv32ChangesTitle').hidden=!manual&&!changes.length;
+    $('uv32ChangesTitle').textContent=manual?'Classic release highlights':'Changes since v'+version;
+    $('uv32Changes').replaceChildren(...(manual?releases:changes).map(([v,text])=>{
+      const li=d.createElement('li');li.textContent='v'+v+' · '+text;return li;
+    }));
+    const supported=!!navigator.serial&&window.isSecureContext;
+    const canInstall=manual||changes.length>0;
+    start.hidden=!canInstall;start.disabled=!supported;
+    start.textContent=(manual?'Install Classic v':'Update to v')+latestVersion;
+    $('uv32FirmwareHint').textContent=!canInstall?'Your reported version is current or newer.':
+      (manual?'Installing Classic replaces the firmware on the UV-32 you select. ':'')+
+      (supported?'Save a DAT backup and connect your UV-32 programming cable.':'For USB installation, open Ham-Rx in desktop Chrome or Edge with Web Serial support.');
+    $('uv32FirmwareBackup').disabled=backup.disabled;
+    review.hidden=false;message.textContent='';close.textContent='Back to programmer';dialog.showModal();
+  }
+  menu.onclick=banner.onclick=openReview;
+  $('uv32FirmwareBackup').onclick=()=>backup.click();
+  start.onclick=()=>{
+    if(start.disabled||frame)return;
+    releaseBluetooth();
+    review.hidden=true;$('uv32FirmwareTitle').textContent='Install Classic v'+latestVersion;
+    message.textContent='Select Flash Ham-Rx Classic in the installer and choose the UV-32 programming cable.';
+    frame=d.createElement('iframe');frame.title='Ham-Rx Classic USB firmware installer';
+    frame.allow='serial';frame.src=installer;
+    frame.onload=()=>{if(!api())message.textContent='Installer unavailable. Close this window and reload the programmer before trying again.';};
+    loader.append(frame);window.addEventListener('beforeunload',preventUnload);
+  };
+  function dismiss(){
+    const flasher=api();
+    if(flasher?.getState().busy){
+      message.textContent='The installer is using the cable. Wait for it to finish or use Stop inside the installer.';return;
+    }
+    const report=flasher?.getReport();
+    window.removeEventListener('beforeunload',preventUnload);
+    loader.replaceChildren();frame=null;dialog.close();
+    if(report&&(report.attemptedBlock!=null||report.completed))afterWrite();
+  }
+  close.onclick=dismiss;
+  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+  return {sync(isUv32,busy){
+    menu.hidden=!isUv32;menu.disabled=busy;
+    banner.hidden=!isUv32||firmwareChanges(getVersion()).length===0;banner.disabled=busy;
+  }};
+}
