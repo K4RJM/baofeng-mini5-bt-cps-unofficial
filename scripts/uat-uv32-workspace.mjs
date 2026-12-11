@@ -1,5 +1,6 @@
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
 import {renderUv32Help} from './uat-uv32-help.mjs?v=20.70';
+import {renderClassicSettings} from './uv32-classic-ui.mjs';
 import {UV32_SETTING_OPTIONS} from './uat-uv32-edit.mjs?v=20.55c';
 import {emptyUv32Readout} from './uat-uv32-image.mjs';
 import {UV32_TONES,addUv32ToneOptions} from './uat-uv32-tones.mjs?v=20.61';
@@ -68,9 +69,9 @@ const SETTING_HELP={
 };
 
 
-export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,canUndo,onError}){
- const $=id=>d.getElementById(id),sections=['Channels','Optional settings','VFO A / B','DTMF','Radio & help'];
- const icons=['☷','⚙','⇄','▦','ⓘ'];
+export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,canUndo,onError,getClassic}){
+ const $=id=>d.getElementById(id),sections=['Channels','Optional settings','VFO A / B','DTMF','APRS / Classic','Radio & help'];
+ const icons=['☷','⚙','⇄','▦','⌖','ⓘ'];
  let section='Channels',zone=1,search='',showEmpty=false,page=0;
  const el=(tag,cls,text)=>{const node=d.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node;};
  const button=(label,action)=>{const node=el('button','',label);node.type='button';node.onclick=action;return node;};
@@ -93,7 +94,12 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    const label=el('dt','',name),cell=el('dd'),output=el('output','uv32-cps-value',raw??'');
    const spec=UV32_SETTING_OPTIONS[name];
    if(spec){const current=String(raw??'');const control=el('select');control.setAttribute('aria-label',name);if(SETTING_HELP[name])control.title=SETTING_HELP[name];for(const choice of spec.values){const option=el('option','',choice);option.value=choice;control.append(option);}if(!spec.values.includes(current)){const option=el('option','',current);option.value=current;control.prepend(option);}control.value=current;control.onchange=()=>apply(()=>onEdit('setting',{name,value:control.value}));cell.append(control);}
-   else cell.append(output);row.append(label,cell);column.append(row);
+   else cell.append(output);
+   if(name==='GPS Mode'&&getClassic?.().version){
+    cell.replaceChildren(el('output','uv32-cps-value','Set on radio'));
+    row.title='Classic stores its GPS system selection separately. Change it in the radio’s GPS settings.';
+   }
+   row.append(label,cell);column.append(row);
   }grid.append(column);}
   const used=new Set(cpsColumns.flat().map(name=>cpsAliases[name]??name));used.add('Work Modes');
   const extras=fields.filter(([name])=>!used.has(name));
@@ -109,6 +115,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   $('pageDescription').textContent=section==='Channels'?'Edit UV-32 channels by bank.':section==='VFO A / B'?'Edit the two frequency-mode memories.':section==='Radio & help'?'UV-32 controls and operating instructions.':section==='DTMF'?'Edit DTMF codes, names and timing.':'Edit UV-32 radio settings.';
   $('sourceTag').textContent=capture?(capture.kind==='uv32-channel-file'?'UV-32 channel file':capture.kind==='uv32-channel-read-v1'?'UV-32 Bluetooth read':capture.kind==='uv32-cable-full-read-v1'?'UV-32 full read':'UV-32 file'):'Blank UV-32 workspace';
   $('brandTitle').textContent='Ham-Rx Baofeng UV-32';
+  if(getClassic?.().version)$('sourceTag').textContent+=' · Classic v'+getClassic().version+' · APRS Beacon';
   const image=$('brandRadioImage');image.src='assets/uv32-front.webp';image.alt='Baofeng UV-32';image.parentElement.classList.add('uv32-brand-image');
   const nav=$('tabs');nav.replaceChildren();for(let i=0;i<sections.length;i++){
    const name=sections[i],item=button(icons[i]+' '+name,()=>{section=name;page=0;render();});item.classList.toggle('active',section===name);item.setAttribute('aria-current',section===name?'page':'false');nav.append(item);
@@ -134,6 +141,8 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    left.append(field('DTMF Code Time',readout.dtmf.codeTime,value=>onEdit('dtmf',{field:'codeTime',value}),times),field('DTMF Idle Time',readout.dtmf.idleTime,value=>onEdit('dtmf',{field:'idleTime',value}),times));
    right.append(field('Hang-Up Time',readout.dtmf.hangUp,value=>onEdit('dtmf',{field:'hangUp',value}),Array.from({length:8},(_,i)=>`${i+3} s`)));
    settings.append(left,right);card.append(settings);content.append(card);
+  }else if(section==='APRS / Classic'){
+   const card=box('Ham-Rx Classic');renderClassicSettings(d,card,getClassic?.());content.append(card);
   }else{renderUv32Help(d,content);}
   if(!capture?.readout&&['DTMF','VFO A / B','Optional settings'].includes(section)){
    for(const field of content.querySelectorAll('input,select'))field.disabled=true;

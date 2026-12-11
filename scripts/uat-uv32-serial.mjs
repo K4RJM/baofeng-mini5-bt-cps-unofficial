@@ -1,3 +1,4 @@
+import {identifyUv32Firmware} from './uv32-classic.mjs';
 // UAT-only UV-32 cable read and write.
 // Protocol reference: CHIRP baofeng_uv17Pro.py (UV32 -> UV17ProGPS).
 import {UV32_BLOCKS,UV32_CHANNEL_BYTES,uv32ReadCommand,uv32Payload,decodeUv32Channels,uv32WireDecode} from './uv32-codec.mjs';
@@ -70,7 +71,7 @@ export async function readUv32SerialImage(port,options={}){
  return readUv32SerialRegions(port,regions,options);
 }
 
-async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{},tracePhase='read'}={}){
+async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{},tracePhase='read',onProfile}={}){
  if(!port||!Number.isFinite(timeoutMs)||timeoutMs<1)throw Error('A serial port and positive timeout are required');
  const totalBlocks=regions.reduce((n,[,size])=>n+size/64,0),parts=[];
  const report={kind:'uv32-cable-full-read-v1',transport:'Web Serial',baudRate:UV32_SERIAL_BAUD,
@@ -106,13 +107,21 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
   const wire=Uint8Array.from(parts.flatMap(b=>Array.from(b)));
   report.wireHex=hex(wire);report.bytes=wire.length;report.preview=decodeUv32Channels(wire.slice(0,UV32_CHANNEL_BYTES));
   report.readout=decodeUv32Image(uv32WireDecode(wire));
+  if(onProfile){
+   // All stock image bytes are complete. Exit clone mode before the optional firmware query.
+   try{
+    await send(Uint8Array.of(0x45));
+    if((await exact(1))[0]===6)onProfile(await identifyUv32Firmware(send,async()=> (await exact(1))[0]));
+   }catch(error){report.classicProbeError=error.message;}
+   check();
+  }
   report.completed=true;report.stage='complete';return report;
  }catch(error){report.error=error.message;error.uv32ReadReport=report;throw error;}
  finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{await port.close();}catch{}}
 }
 
 // CHIRP's UV-32 upload sends every 64-byte block in the four image regions.
-export async function writeUv32SerialImage(port,baseline,editedImage,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{}}={}){
+export async function writeUv32SerialImage(port,baseline,editedImage,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{},requireClassic=false}={}){
  const original=uv32ImageFromHex(baseline?.kind==='uv32-chirp-image'?baseline.wireHex:openUv32Capture(baseline).wireHex);
  const editedHex=uv32ImageToHex(editedImage),changes=changedUv32Blocks(original,editedImage);
  const report={kind:'uv32-cable-write-v1',stage:'identifying',completed:false,identity:null,changedBlocks:changes.length,completedBlocks:0,totalBlocks:526};
@@ -125,6 +134,7 @@ export async function writeUv32SerialImage(port,baseline,editedImage,{signal,pro
  try{
   await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});opened=true;
   reader=port.readable.getReader();writer=port.writable.getWriter();
+  if(requireClassic&&!await identifyUv32Firmware(send,async()=> (await exact(1))[0]))throw Error('The selected cable did not identify a Classic radio.');
   await send(magic);if((await exact(1))[0]!==6)throw Error('UV-32 cable identification not acknowledged');
   await send(Uint8Array.of(0x46));await exact(16);
   await send(Uint8Array.of(0x4d));report.identity=new TextDecoder('ascii').decode(await exact(7));
