@@ -68,3 +68,15 @@ test('Saving a channel list into a DAT preserves all settings from its template'
  for(const key of Object.keys(template.root).filter(k=>k!=='channelList'))assert.deepEqual(saved[key],template.root[key]);
  assert.equal(template.root.channelList[9][99].name,'LAST');
 });
+
+test('a fresh UV-32 channel read exports directly with stock CPS defaults',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const defaults=readUv32Dat(await readFile(new URL('../assets/uv32-cps-defaults.dat',import.meta.url)));
+ assert.equal(defaults.root.handShakeCode,'PROGRAMCOLORPROU');
+ assert.ok(defaults.root.channelList.flat().every(ch=>!ch.rxFreq&&!ch.name));
+ const image=editUv32Channel(new Uint8Array(32000).fill(255),1000,{rx:'146.52',name:'LOCAL RPT'});
+ const reopened=readUv32Dat(writeUv32Dat(updateUv32Dat(defaults,image)));
+ assert.equal(reopened.root.channelList[9][99].name,'LOCAL RPT');
+ assert.equal(reopened.root.channelList[9][99].rxFreq,'146.52000');
+ assert.deepEqual(reopened.root.funCfgs,defaults.root.funCfgs);
+});

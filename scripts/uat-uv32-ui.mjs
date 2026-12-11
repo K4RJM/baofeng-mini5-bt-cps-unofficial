@@ -90,32 +90,27 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   try{uv32BluetoothFieldChanges(originalImage(),editedImage);}catch(error){return error.message;}
   return '';
  };
- const templateInput=d.createElement('input');
- templateInput.type='file';templateInput.accept='.dat';templateInput.hidden=true;
- saveDat.insertAdjacentElement('afterend',templateInput);
  const loadDat=async file=>{
   if(file.size>=2000000)throw Error('UV-32 CPS DAT must be smaller than 2 MB.');
   return readUv32Dat(new Uint8Array(await file.arrayBuffer()));
  };
- const exportDat=template=>{
-  if(pending.length)throw Error('A UV-32 DAT holds 1,000 channels. Reduce the list before saving this format.');
-  const bytes=writeUv32Dat(updateUv32Dat(template,editedImage));
-  readUv32Dat(bytes);
-  fileTools.save(bytes,'uv32-edited.dat','application/octet-stream');
-  note('Saved UV-32 CPS DAT copy. CPS-only settings were preserved from the template.');
- };
- saveDat.onclick=()=>{
+ saveDat.onclick=async ()=>{
   if(!editedImage)return;
   try{
-   if(datTemplate)exportDat(datTemplate);
-   else{note('Choose an existing stock UV-32 DAT to preserve its factory-only settings in the exported copy.');templateInput.click();}
+   if(pending.length)throw Error(capacityMessage());
+   const image=editedImage,original=datTemplate;
+   let template=original;
+   if(!template){
+    const response=await fetch('assets/uv32-cps-defaults.dat');
+    if(!response.ok)throw Error('Could not load UV-32 CPS defaults. Try Save again.');
+    template=readUv32Dat(new Uint8Array(await response.arrayBuffer()));
+    if(editedImage!==image||select.value!=='uv32')return;
+   }
+   const bytes=writeUv32Dat(updateUv32Dat(template,image));
+   readUv32Dat(bytes);
+   fileTools.save(bytes,'uv32-edited.dat','application/octet-stream');
+   note(original?'Saved UV-32 DAT with settings from the original DAT.':'Saved UV-32 DAT. Fields unavailable from this workspace use stock CPS defaults.');
   }catch(error){note(error.message);}
- };
- templateInput.onchange=async ()=>{
-  const file=templateInput.files?.[0];templateInput.value='';
-  if(!file)return;
-  try{const template=await loadDat(file);if(select.value!=='uv32')return;exportDat(template);datTemplate=template;}
-  catch(error){note(error.message);}
  };
  (gpsWarning||read).insertAdjacentElement('beforebegin',save);
  const backupFile=addFileButton('uv32ReadBackup','↧ Save read backup',view);
@@ -289,7 +284,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   for(const button of [appendFile,saveDat,backupFile])button.hidden=!uv;
   appendFile.disabled=busy;backupFile.disabled=busy||!readBackup;
   saveDat.disabled=busy||!!pending.length||!editedImage;
-  saveDat.title=datTemplate?'Save a UV-32 factory CPS DAT copy':'Save a UV-32 CPS DAT copy using an existing stock DAT for factory-only fields';
+  saveDat.title=datTemplate?'Save a UV-32 factory CPS DAT copy':'Download the current UV-32 workspace as a DAT. Unavailable fields use stock CPS defaults.';
   if(bluetooth){
    read.hidden=!uv;
    read.disabled=busy||!navigator.bluetooth||!window.isSecureContext;
