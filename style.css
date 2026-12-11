@@ -245,7 +245,7 @@ dialog#appendDialog.csv-import-dialog{width:min(1160px,96vw);padding:18px}
 .radio-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .radio-picker:hover,.radio-picker:focus-within{border-color:var(--blue)}
 .radio-picker:focus-within{outline:2px solid var(--blue);outline-offset:-2px}
-.workspace-head{--risk-width:42rem;display:grid;grid-template-columns:auto minmax(min-content,max-content) minmax(var(--risk-width),1fr) auto;align-items:center;gap:4px 10px}
+.workspace-head{--risk-width:42rem;display:grid;grid-template-columns:auto fit-content(19rem) minmax(0,1fr) auto;align-items:center;gap:4px 10px}
 .workspace-head p{white-space:normal;overflow:visible}
 .workspace-head .risk-banner{position:static;justify-self:center;width:min(100%,var(--risk-width));min-width:0;display:block;margin:0;text-align:center;text-wrap:balance;padding:3px 8px;border:1px solid color-mix(in srgb,var(--warning-text) 25%,transparent);font-size:11px;line-height:1.22}
 .workspace-head .risk-banner strong{display:inline;white-space:normal;margin-right:.5em}
@@ -353,7 +353,7 @@ dialog#radioBookmarkDialog{width:min(27rem,94vw);padding:18px}
 @media(max-width:480px){.rt950-fields label{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
 
 #uv32FirmwareUpdate[hidden],#uv32FirmwareDialog [hidden]{display:none}
-.workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto auto minmax(12em,1fr) auto auto}
+.workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto fit-content(19rem) minmax(0,1fr) auto auto}
 #uv32FirmwareDialog{width:min(44rem,94vw);max-height:92dvh;overflow:auto}
 #uv32FirmwareDialog:has(iframe){width:min(54rem,96vw)}
 #uv32FirmwareDialog iframe{display:block;width:100%;height:min(65dvh,42rem);border:1px solid var(--border);border-radius:7px}
@@ -362,4 +362,15 @@ dialog#radioBookmarkDialog{width:min(27rem,94vw);padding:18px}
 @media(max-width:1199px){
  .workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}
  #uv32FirmwareUpdate{grid-column:1/-1;grid-row:3;justify-self:start}
+}
+
+@media(max-width:750px){
+ .workspace-head,.workspace-head:has(#uv32FirmwareUpdate:not([hidden])){display:flex;flex-wrap:wrap;align-items:center}
+ .workspace-head p{flex:1 1 13em}
+ .workspace-head .risk-banner{order:1;width:100%}
+ .workspace-head .tag{max-width:100%;white-space:normal}
+}
+@media(min-width:1200px) and (max-width:1350px){
+ .workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto}
+ .workspace-head:has(#uv32FirmwareUpdate:not([hidden])) .risk-banner{grid-column:1/-1;grid-row:2}
 }
