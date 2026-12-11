@@ -9,12 +9,12 @@ const WRITE_BLOCK_BYTES=128,WRITE_CHUNK_BYTES=16;
 const identityKey=handshake=>JSON.stringify([handshake.id,handshake.config]);
 
 export async function writeUv32Bluetooth(radio,baseline,editedImage,{
- signal, stage=()=>{}, progress=()=>{},fileSettings=null
+ signal, stage=()=>{}, progress=()=>{},fileSettings=null,classicBluetoothEdit=false
 }={}){
  if(radio.busy||radio.connecting)throw Error('Another radio operation is already running');
  if(!radio.connected)throw Error('Use Connect at the top before writing to the UV-32.');
  const original=uv32WorkspaceImage(baseline?.kind==='uv32-cable-full-read-v1'?openUv32Capture(baseline):baseline);
- const patches=uv32BluetoothFieldChanges(original,editedImage,fileSettings);
+ const patches=uv32BluetoothFieldChanges(original,editedImage,fileSettings,classicBluetoothEdit);
  const addresses=[...new Set(patches.map(patch=>patch.address))];
  const wire=uv32WireDecode(editedImage).slice(0,UV32_CHANNEL_BYTES);
  // Match the empty-slot representation in the confirmed OLA upload.

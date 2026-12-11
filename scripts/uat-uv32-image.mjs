@@ -38,6 +38,15 @@ const maps={
  'Pilot Tone':['1000 Hz','1450 Hz','1750 Hz','2100 Hz'],
 };
 export const UV32_SETTING_OPTIONS={
+ 'Backlight Timer':{offset:3,values:['Always on','5 s','10 s','15 s','20 s']},
+ 'Voice Switch':{offset:7,values:onoff},'PTT-ID':{offset:11,values:['Off','BOT','EOT','Both']},
+ 'Send ID Delay':{offset:12,values:Array.from({length:15},(_,i)=>`${(i+(i>=10?1:0))*100} ms`)},
+ 'Busy Lock':{offset:15,values:onoff},'Sound Alarm':{offset:18,values:onoff},
+ 'Rpt Tail Clear':{offset:21,values:Array.from({length:11},(_,i)=>`${i*100} ms`)},
+ 'Rpt Tail Delay':{offset:22,values:Array.from({length:11},(_,i)=>`${i*100} ms`)},
+ 'Vox Dly Time':{offset:32,values:Array.from({length:16},(_,i)=>`${((i+5)/10).toFixed(1)} s`)},
+ 'Menu Quit Timer':{offset:33,values:[5,10,15,20,25,30,35,40,45,50,60].map(n=>n+' s')},
+ 'TOT Alarm':{offset:40,values:['Off',...Array.from({length:10},(_,i)=>(i+1)+' s')]},
  'SQL':{offset:0,values:['Off','1','2','3','4','5']},'TOT':{offset:5,values:['Off',...Array.from({length:12},(_,i)=>`${(i+1)*15} s`)]},
  'Save Mode':{offset:1,values:['Off','On']},'Dual Standby':{offset:4,values:['Off','On']},'Pilot Tone':{offset:29,values:['1000 Hz','1450 Hz','1750 Hz','2100 Hz']},
  'Sidetone':{offset:9,values:['Off','Side Key','ANI','Side Key + ANI']},'Tail Clear':{offset:20,values:['Off','On']},
@@ -51,7 +60,7 @@ export const UV32_SETTING_OPTIONS={
  'Enable Menu Rst':{offset:55,values:['Off','On']},'QT Save Mode':{offset:43,values:['Both','RX','TX']},
  'Skey1 Short':{offset:50,values:['FM','Scan','Search','Vox']},'Selected VFO':{offset:24,values:['A','B']}
 };
-const settingAliases={'Power On Dls Type':'Power On Dis Type','VOX Switch':'Vox Switch','VOX level':'Vox Lv'};
+const settingAliases={'Power On Dls Type':'Power On Dis Type','VOX Switch':'Vox Switch','VOX level':'Vox Lv','VOX Dly Time':'Vox Dly Time'};
 function decodeVfo(bytes){
  const b=bytes;const digits=b.slice(0,8),freq=digits.every(x=>x<=9)?Number(digits.slice(0,3).join('')+'.'+digits.slice(3).join('')):null;
  return [

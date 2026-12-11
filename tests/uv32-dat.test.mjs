@@ -1,10 +1,24 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readUv32Dat,writeUv32Dat} from '../scripts/uv32-dat.mjs';
-import {applyUv32Dat,updateUv32Dat} from '../scripts/uv32-dat-image.mjs';
-import {editUv32Channel} from '../scripts/uat-uv32-edit.mjs';
+import {applyUv32Dat,updateUv32Dat,uv32DatSettings} from '../scripts/uv32-dat-image.mjs';
+import {editUv32Channel,editUv32Setting,uv32BluetoothFieldChanges} from '../scripts/uat-uv32-edit.mjs';
+import {readFileSync} from 'node:fs';
 
 const prefix='BF_H802_CPS.';
+test('Optional settings round-trip through a native factory DAT and touch only their radio bytes',()=>{
+ const doc=readUv32Dat(readFileSync(new URL('../assets/uv32-cps-defaults.dat',import.meta.url)));
+ const base=applyUv32Dat(doc);
+ const cases=[['Voice Switch','On',7,1],['Vox Dly Time','2.0 s',32,15],['Menu Quit Timer','60 s',33,10],['Send ID Delay','1100 ms',12,10],['TOT Alarm','10 s',40,10],['Sound Alarm','On',18,1],['Rpt Tail Clear','1000 ms',21,10],['Rpt Tail Delay','0 ms',22,0],['PTT-ID','Both',11,3],['Busy Lock','On',15,1],['Skey1 Short','Search',50,2],['Backlight Timer','Always on',3,0]];
+ let edited=base;
+ for(const [name,choice] of cases)edited=editUv32Setting(edited,name,choice);
+ const restored=applyUv32Dat(readUv32Dat(writeUv32Dat(updateUv32Dat(doc,edited))));
+ assert.deepEqual(restored,edited);
+ const changed=new Set(cases.filter(([, ,at,n])=>base[0x8040+at]!==n).map(([, ,at])=>at));
+ assert.deepEqual(new Set(uv32BluetoothFieldChanges(base,edited).map(p=>p.offset)),changed);
+ for(const [, ,at,n] of cases){assert.equal(edited[0x8040+at],n);assert.ok(uv32DatSettings(doc).has(at));}
+ const legacy=fixture();assert.equal(uv32DatSettings(legacy).has(11),false);assert.equal(uv32DatSettings(legacy).has(15),false);
+});
 function fixture(){
  const schemas=[];
  const record=(type,integers,strings,extra={})=>{

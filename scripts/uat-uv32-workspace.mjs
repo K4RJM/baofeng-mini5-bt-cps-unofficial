@@ -1,5 +1,6 @@
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
 import {renderUv32Help} from './uat-uv32-help.mjs?v=20.70';
+import {BACKLIGHT} from './uv32-classic.mjs';
 import {renderClassicSettings} from './uv32-classic-ui.mjs';
 import {UV32_SETTING_OPTIONS} from './uat-uv32-edit.mjs?v=20.55c';
 import {emptyUv32Readout} from './uat-uv32-image.mjs';
@@ -69,7 +70,7 @@ const SETTING_HELP={
 };
 
 
-export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,canUndo,onError,getClassic}){
+export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,canUndo,onError,getClassic,canEditSetting}){
  const $=id=>d.getElementById(id),sections=['Channels','Optional settings','VFO A / B','DTMF','APRS / Classic','Radio & help'];
  const icons=['☷','⚙','⇄','▦','⌖','ⓘ'];
  let section='Channels',zone=1,search='',showEmpty=false,page=0;
@@ -79,29 +80,44 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
  const field=(label,value,change,options)=>{const wrap=el('label','uv32-edit-field'),caption=el('span','',label);const input=options?el('select'):el('input');if(options){for(const option of options){const item=el('option','',option);item.value=option;input.append(item);}if(!options.includes(String(value))){const item=el('option','',value);item.value=String(value);input.prepend(item);}input.value=String(value);}else input.value=String(value??'');input.setAttribute('aria-label',label);if(SETTING_HELP[label])input.title=SETTING_HELP[label];input.onchange=()=>apply(()=>change(input.value));wrap.append(caption,input);return wrap;};
  const pairs=(items)=>{const list=el('dl','uv32-fields');for(const [label,value] of items){list.append(el('dt','',label),el('dd','',value));}return list;};
  const cpsColumns=[
-  ['SQL','TOT','Save Mode','TOT Alarm','Dual Standby','Pilot Tone','Sidetone','Tail Clear','Power On Dis Type','Beep','Roger'],
-  ['Language','Scan Mode','Alarm Mode','Sound Alarm','Key Lock','FM','Key Auto Lock','Menu Quit Timer','Backlight Timer','Send ID Delay','QT Save Mode','Skey1 Short'],
-  ['CH.A Display Type','Work Mode A','CH.B Display Type','Work Mode B','Rpt Tail Clear','Rpt Tail Delay','Enable Menu Rst','Vox Switch','Vox Lv','Vox Dly Time','GPS Switch','GPS Mode']
+  ['SQL','TOT','Save Mode','TOT Alarm','Dual Standby','Pilot Tone','Sidetone','Tail Clear','Power On Dis Type','Beep','Voice Switch','Roger'],
+  ['Language','Scan Mode','Alarm Mode','Sound Alarm','Key Lock','FM','Key Auto Lock','Menu Quit Timer','Backlight Timer','Send ID Delay','QT Save Mode'],
+  ['Selected VFO','CH.A Display Type','Work Mode A','CH.B Display Type','Work Mode B','Rpt Tail Clear','Rpt Tail Delay','Enable Menu Rst','Vox Switch','Vox Lv','Vox Dly Time','GPS Switch','GPS Mode','PTT-ID','Busy Lock']
  ];
  const cpsAliases={'Power On Dis Type':'Power On Dls Type','Vox Switch':'VOX Switch','Vox Lv':'VOX level','Vox Dly Time':'VOX Dly Time'};
+ const classicNames={'Scan Mode':'Scan resume','QT Save Mode':'Scan memory','Backlight Timer':'Backlight timer'};
+ const classicChoices={'Scan Mode':['Resume Active','After Signal','No Resume'],'QT Save Mode':['All','RX Only','TX Only']};
  const radioFunction=fields=>{
+  const profile=getClassic?.(),isClassic=!!profile?.version;
   const values=new Map(fields),work=String(values.get('Work Modes')??'');
   const modes=work.match(/^A (\d+), B (\d+)$/);
   if(modes){values.set('Work Mode A',['Frequency Mode','Ch Mode'][modes[1]]??`Code ${modes[1]}`);values.set('Work Mode B',['Frequency Mode','Ch Mode'][modes[2]]??`Code ${modes[2]}`);}
   const grid=el('div','uv32-cps-grid');
   for(const names of cpsColumns){const column=el('dl','uv32-cps-column');for(const name of names){
    const row=el('div','uv32-cps-field'),source=cpsAliases[name]??name,raw=values.get(source);
-   const label=el('dt','',name),cell=el('dd'),output=el('output','uv32-cps-value',raw??'');
-   const spec=UV32_SETTING_OPTIONS[name];
-   if(spec){const current=String(raw??'');const control=el('select');control.setAttribute('aria-label',name);if(SETTING_HELP[name])control.title=SETTING_HELP[name];for(const choice of spec.values){const option=el('option','',choice);option.value=choice;control.append(option);}if(!spec.values.includes(current)){const option=el('option','',current);option.value=current;control.prepend(option);}control.value=current;control.onchange=()=>apply(()=>onEdit('setting',{name,value:control.value}));cell.append(control);}
-   else cell.append(output);
-   if(name==='GPS Mode'&&getClassic?.().version){
-    cell.replaceChildren(el('output','uv32-cps-value','Set on radio'));
-    row.title='Classic stores its GPS system selection separately. Change it in the radio’s GPS settings.';
-   }
+   const title=(isClassic&&classicNames[name])||({'PTT-ID':'VFO PTT-ID','Busy Lock':'VFO busy lock','Voice Switch':'Voice prompts','Vox Dly Time':'VOX delay','Menu Quit Timer':'Menu timeout','TOT Alarm':'Transmit timeout warning','Send ID Delay':'PTT-ID send delay','Sound Alarm':'Alarm tone','Rpt Tail Clear':'Repeater tail clear','Rpt Tail Delay':'Repeater tail delay','Selected VFO':'Active VFO'}[name])||name;
+   const label=el('dt','',title),cell=el('dd'),spec=UV32_SETTING_OPTIONS[name];
+   if(name==='GPS Mode'&&isClassic){
+    cell.append(el('output','uv32-cps-value','Set on radio'));
+    row.title='Bluetooth / GPS → GPS Mode on the radio';
+   }else if(isClassic&&['Rpt Tail Clear','Rpt Tail Delay'].includes(name)){
+    cell.append(el('output','uv32-cps-value','Stock only'));
+   }else if(spec){
+    const extended=isClassic&&name==='Backlight Timer';
+    const choices=extended?BACKLIGHT:(isClassic&&classicChoices[name])||spec.values;
+    const index=extended?profile.backlight:spec.values.indexOf(String(raw??''));
+    const current=choices[index]??String(raw??'');
+    const control=el('select');control.setAttribute('aria-label',title);if(SETTING_HELP[name])control.title=SETTING_HELP[name];
+    for(const choice of choices){const option=el('option','',choice);option.value=choice;control.append(option);}
+    if(!choices.includes(current)){const option=el('option','',current);option.value=current;option.disabled=true;control.prepend(option);}
+    control.value=current;if(canEditSetting && !canEditSetting(spec.offset)){control.disabled=true;control.title='This DAT format has no field for this setting. Read the radio to edit it.';}
+    control.onchange=()=>apply(()=>extended?profile.edit(control.value):onEdit('setting',{name,value:spec.values[choices.indexOf(control.value)]}));
+    cell.append(control);
+   }else cell.append(el('output','uv32-cps-value',raw??''));
    row.append(label,cell);column.append(row);
   }grid.append(column);}
-  const used=new Set(cpsColumns.flat().map(name=>cpsAliases[name]??name));used.add('Work Modes');
+  const used=new Set(cpsColumns.flat().map(name=>cpsAliases[name]??name));used.add('Work Modes');used.add('Skey1 Short');
+  if(isClassic)for(const key of ['Bluetooth','VFO Scan Min','VFO Scan Max'])used.add(key);
   const extras=fields.filter(([name])=>!used.has(name));
   const details=el('details','uv32-cps-extras');details.append(el('summary','','Additional captured settings'),pairs(extras));
   const wrap=el('div','uv32-cps-function');wrap.append(grid,details);return wrap;
@@ -123,7 +139,35 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   const content=$('content');content.replaceChildren();
   if(section==='Channels')renderChannels(content,capture);
   else if(section==='Optional settings'){
+   const values=new Map(readout.functionFields),profile=getClassic?.();
+   const keys=box('Programmable keys'),nativeLabel=profile?.version?'SK1 short press · factory default':'SK1 short press';
+   keys.append(field(nativeLabel,values.get('Skey1 Short')??'',value=>onEdit('setting',{name:'Skey1 Short',value}),UV32_SETTING_OPTIONS['Skey1 Short'].values));
+   keys.append(el('p','','Classic v1.0 uses this SK1 setting when its assignment is Factory Default. To view or change the eight custom assignments, open SK Keys on the radio.'));
+   const table=el('table','uv32-info-table'),head=el('thead'),header=el('tr');
+   table.append(el('caption','','Classic factory assignments'));
+   for(const title of ['Key','Short press','Long press'])header.append(el('th','',title));
+   head.append(header);table.append(head);const body=el('tbody');
+   for(const [key,short,long] of [['SK1','Uses the selection above','Emergency'],['SK2','Monitor','Monitor'],['P1','GPS position','None'],['P2','GPS coordinates','None']]){
+    const row=el('tr');row.append(el('th','',key),el('td','',short),el('td','',long));body.append(row);
+   }
+   table.append(body);keys.append(table,el('p','','Choose the hold duration under Display & Sound → Long Press Time and the shortcut’s channel under Channels → Quick Channel.'));
+   content.append(keys);
    const card=box('Radio Function');card.append(radioFunction(readout.functionFields));content.append(card);
+   if(profile?.version){
+    const scan=box('VFO scan limits');
+    const makeMHz=(label,current)=>{
+     const wrap=el('label','uv32-edit-field'),input=el('input');
+     input.type='number';input.step='1';input.min='100';input.max='599';input.value=current>=100&&current<=599?String(current):'';
+     input.setAttribute('aria-label',label);wrap.append(el('span','',label),input);scan.append(wrap);return input;
+    };
+    const low=makeMHz('Lower limit (MHz)',values.get('VFO Scan Min')),high=makeMHz('Upper limit (MHz)',values.get('VFO Scan Max'));
+    scan.append(button('Apply scan limits',()=>apply(()=>profile.setScanRange(low.valueAsNumber,high.valueAsNumber))));content.append(scan);
+    const connection=box('Bluetooth / GPS');
+    connection.append(field('Bluetooth',(['Off','On'][profile.bluetooth]??'Unknown'),profile.setBluetooth,['Off','On']),
+     el('p','','The Bluetooth switch and GPS Switch select the connection mode. Use a cable if Bluetooth is off.'));content.append(connection);
+    const local=box('Other settings on the radio');
+    local.append(pairs([['Scan resume delay','Scan & Search → Resume Delay'],['GPS systems and time zone','Bluetooth / GPS → GPS Mode or Time Zone'],['FM Watch','Tools & Info → FM Watch'],['APRS callsign, SSID and beacon timing','APRS → Settings']]));content.append(local);
+   }
   }else if(section==='VFO A / B'){
    const wrap=el('div','uv32-vfo-grid');for(const [name,fields] of [['VFO A',readout.vfoA],['VFO B',readout.vfoB]]){const card=box(name),side=name.slice(-1);for(const [key,value] of fields){if(key==='Offset bytes'){const bytes=String(value).split(' ').map(x=>parseInt(x,16));const offset=bytes.every(x=>x>=0&&x<=9)?(Number(bytes.join(''))/1000).toFixed(3):value;card.append(field('Offset MHz',offset,v=>onEdit('vfo',{side,field:'Offset MHz',value:v})));continue;}if(['Frequency MHz','RX tone code','TX tone code','Busy Lock','Power code','Bandwidth','FHSS','Signalling code','Offset direction code','Step code','SQ Mode code'].includes(key)){const shown=key==='Power code'?['High','Low','Medium'][value]??value:value;const options=key==='Busy Lock'||key==='FHSS'?['Off','On']:key==='Bandwidth'?['Wide','Narrow']:key==='Power code'?['High','Low','Medium']:null;card.append(field(key,shown,v=>onEdit('vfo',{side,field:key,value:v}),options));}else card.append(pairs([[key,value]]));}wrap.append(card);}content.append(wrap);
   }else if(section==='DTMF'){

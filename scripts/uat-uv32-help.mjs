@@ -4,7 +4,7 @@ const instructions={
  power:{name:'Power / Volume',turn:'Turn clockwise until the knob clicks to switch on; continue turning to raise volume. Turn counterclockwise to lower volume or switch off.'},
  encoder:{name:'Channel selector',turn:'Turn the top encoder to select another stored channel in channel mode.'},
  ptt:{name:'PTT',hold:'Hold while speaking to transmit on the selected channel or frequency. Release to receive.'},
- sk1:{name:'Side key SK1',short:'Choose Optional settings → Skey1 Short. This is the only UV-32 side-key action identified as customizable in the manufacturer manual.',shortOptions:[
+ sk1:{name:'Side key SK1',short:'Choose Optional settings → Programmable keys → SK1 short press. This is the only UV-32 side-key action identified as customizable in the manufacturer manual. Ham-Rx Classic also offers short and long assignments for SK1, SK2, P1 and P2 under SK Keys on the radio.',shortOptions:[
   ['FM broadcast radio','Turn broadcast FM reception on or off.'],
   ['Channel scan','Start or stop scanning saved channels or VFO frequencies. Scan resume settings apply.'],
   ['Frequency search','Detect a nearby transmitting frequency and attempt to identify its CTCSS or DCS tone.'],

@@ -33,3 +33,9 @@ export function editClassicBacklight(image,choice,version){
  const index=BACKLIGHT.indexOf(choice);if(index<0)throw Error('Unknown backlight choice.');
  const next=image.slice();next[0x8043]=index;return next;
 }
+export function editClassicScanRange(image,low,high){
+ if(!Number.isInteger(low)||!Number.isInteger(high)||low<100||high>599||low>=high)throw Error('Enter two whole MHz values from 100 to 599, with the lower limit first.');
+ const next=image.slice(),words=new DataView(next.buffer,next.byteOffset,next.byteLength);
+ words.setUint16(0x806c,low,true);words.setUint16(0x806e,high,true);
+ return next;
+}

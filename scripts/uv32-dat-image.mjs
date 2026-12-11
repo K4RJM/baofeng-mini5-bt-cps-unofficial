@@ -11,6 +11,12 @@ const imageOffsets={
  totAlarm:40,ctsDcsScanType:43,gpsSw:48,gpsMode:49,key1Short:50,rstMenu:55,voxSw:58
 };
 export const UV32_DAT_SETTING_OFFSETS=Object.freeze(Object.values(imageOffsets));
+const sharedVfoSettings={vfopttid:11,busyLock:15};
+export function uv32DatSettings(document){
+ const offsets=new Set([...UV32_DAT_SETTING_OFFSETS,26,44,46,57]);
+ for(const [name,offset] of Object.entries(sharedVfoSettings))if(Object.hasOwn(document.root.vfos,name))offsets.add(offset);
+ return offsets;
+}
 const power=['High','Low','Medium'];
 const ptt=['Off','BOT','EOT','Both'];
 const onOff=value=>value?'On':'Off';
@@ -66,6 +72,7 @@ export function applyUv32Dat(document,base){
  }
  const settings=0x8040;
  for(const [field,offset] of Object.entries(imageOffsets))image[settings+offset]=bounded(root.funCfgs[field],255,field);
+ for(const [name,offset] of Object.entries(sharedVfoSettings))if(Object.hasOwn(root.vfos,name))image[settings+offset]=bounded(root.vfos[name],255,name);
  image[settings+26]=bounded(root.funCfgs.chAWorkmode,1,'VFO A mode')|(bounded(root.funCfgs.chBWorkmode,1,'VFO B mode')<<4);
  storeWord(image,settings+44,Number(root.vfos.vfoScanRang_L));
  storeWord(image,settings+46,Number(root.vfos.vfoScanRang_H));
@@ -121,6 +128,7 @@ export function updateUv32Dat(document,image){
  if(image.length===UV32_CHANNEL_BYTES)return result;
  const settings=0x8040;
  for(const [field,offset] of Object.entries(imageOffsets))root.funCfgs[field]=image[settings+offset];
+ for(const [name,offset] of Object.entries(sharedVfoSettings))if(Object.hasOwn(root.vfos,name))root.vfos[name]=image[settings+offset];
  root.funCfgs.chAWorkmode=image[settings+26]&15;
  root.funCfgs.chBWorkmode=image[settings+26]>>4;
  for(const [name,offset] of [['vfoScanRang_L',44],['vfoScanRang_H',46]])root.vfos[name]=String(word(image,settings+offset));

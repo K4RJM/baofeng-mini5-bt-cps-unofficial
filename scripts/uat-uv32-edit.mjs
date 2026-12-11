@@ -142,11 +142,15 @@ addField(0x8080,5);addField(0x8087);addField(0x8088);
 for(let i=0;i<20;i++){addField(0x80a0+i*16,5);addField(0x80a5+i*16,10);}
 for(let i=0;i<10;i++)addField(0x8280+i*16,16);
 
-export function uv32BluetoothFieldChanges(original,edited,fileFields=null){
+export function uv32BluetoothFieldChanges(original,edited,fileFields=null,classicBluetoothEdit=false){
  const changed=changedUv32Blocks(original,edited);
  if(!fileFields&&!changed.some(b=>b.address>=UV32_CHANNEL_BYTES))return [];
  const patches=[],allowed=new Uint8Array(edited.length);
- for(const {at,length,mask} of writableFields){
+ // Classic's Bluetooth switch is absent from factory DAT. Include it only
+ // for an explicit edit on an identified Classic radio, even for IMG imports.
+ const fields=classicBluetoothEdit&&original[0x8062]!==edited[0x8062]
+  ?[...writableFields,{at:0x8062,length:1,mask:255}]:writableFields;
+ for(const {at,length,mask} of fields){
   const bytes=edited.subarray(at,at+length);
   if(bytes.length!==length)continue;
   const fromFile=fileFields&&(at<0x8040||at>=0x8080||fileFields.has(at-0x8040));
