@@ -1,7 +1,7 @@
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
 import {renderUv32Help} from './uat-uv32-help.mjs?v=20.70';
 import {BACKLIGHT} from './uv32-classic.mjs';
-import {renderClassicSettings} from './uv32-classic-ui.mjs';
+import {renderClassicSettings,renderAdvancedClassic} from './uv32-classic-ui.mjs';
 import {UV32_SETTING_OPTIONS} from './uat-uv32-edit.mjs?v=20.55c';
 import {emptyUv32Readout} from './uat-uv32-image.mjs';
 import {UV32_TONES,addUv32ToneOptions} from './uat-uv32-tones.mjs?v=20.61';
@@ -98,7 +98,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    const title=(isClassic&&classicNames[name])||({'PTT-ID':'VFO PTT-ID','Busy Lock':'VFO busy lock','Voice Switch':'Voice prompts','Vox Dly Time':'VOX delay','Menu Quit Timer':'Menu timeout','TOT Alarm':'Transmit timeout warning','Send ID Delay':'PTT-ID send delay','Sound Alarm':'Alarm tone','Rpt Tail Clear':'Repeater tail clear','Rpt Tail Delay':'Repeater tail delay','Selected VFO':'Active VFO'}[name])||name;
    const label=el('dt','',title),cell=el('dd'),spec=UV32_SETTING_OPTIONS[name];
    if(name==='GPS Mode'&&isClassic){
-    cell.append(el('output','uv32-cps-value','Set on radio'));
+    cell.append(el('output','uv32-cps-value',profile.values?'See GPS satellite systems above':'Set on radio'));
     row.title='Bluetooth / GPS → GPS Mode on the radio';
    }else if(isClassic&&['Rpt Tail Clear','Rpt Tail Delay'].includes(name)){
     cell.append(el('output','uv32-cps-value','Stock only'));
@@ -142,15 +142,10 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    const values=new Map(readout.functionFields),profile=getClassic?.();
    const keys=box('Programmable keys'),nativeLabel=profile?.version?'SK1 short press · factory default':'SK1 short press';
    keys.append(field(nativeLabel,values.get('Skey1 Short')??'',value=>onEdit('setting',{name:'Skey1 Short',value}),UV32_SETTING_OPTIONS['Skey1 Short'].values));
-   keys.append(el('p','','Classic v1.0 uses this SK1 setting when its assignment is Factory Default. To view or change the eight custom assignments, open SK Keys on the radio.'));
-   const table=el('table','uv32-info-table'),head=el('thead'),header=el('tr');
-   table.append(el('caption','','Classic factory assignments'));
-   for(const title of ['Key','Short press','Long press'])header.append(el('th','',title));
-   head.append(header);table.append(head);const body=el('tbody');
-   for(const [key,short,long] of [['SK1','Uses the selection above','Emergency'],['SK2','Monitor','Monitor'],['P1','GPS position','None'],['P2','GPS coordinates','None']]){
-    const row=el('tr');row.append(el('th','',key),el('td','',short),el('td','',long));body.append(row);
+   if(profile?.values){
+    keys.append(el('p','','SK1 uses the factory selection above when its short-press assignment is Factory Default.'));
    }
-   table.append(body);keys.append(table,el('p','','Choose the hold duration under Display & Sound → Long Press Time and the shortcut’s channel under Channels → Quick Channel.'));
+   renderAdvancedClassic(d,keys,profile);
    content.append(keys);
    const card=box('Radio Function');card.append(radioFunction(readout.functionFields));content.append(card);
    if(profile?.version){
@@ -165,8 +160,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
     const connection=box('Bluetooth / GPS');
     connection.append(field('Bluetooth',(['Off','On'][profile.bluetooth]??'Unknown'),profile.setBluetooth,['Off','On']),
      el('p','','The Bluetooth switch and GPS Switch select the connection mode. Use a cable if Bluetooth is off.'));content.append(connection);
-    const local=box('Other settings on the radio');
-    local.append(pairs([['Scan resume delay','Scan & Search → Resume Delay'],['GPS systems and time zone','Bluetooth / GPS → GPS Mode or Time Zone'],['FM Watch','Tools & Info → FM Watch'],['APRS callsign, SSID and beacon timing','APRS → Settings']]));content.append(local);
+
    }
   }else if(section==='VFO A / B'){
    const wrap=el('div','uv32-vfo-grid');for(const [name,fields] of [['VFO A',readout.vfoA],['VFO B',readout.vfoB]]){const card=box(name),side=name.slice(-1);for(const [key,value] of fields){if(key==='Offset bytes'){const bytes=String(value).split(' ').map(x=>parseInt(x,16));const offset=bytes.every(x=>x>=0&&x<=9)?(Number(bytes.join(''))/1000).toFixed(3):value;card.append(field('Offset MHz',offset,v=>onEdit('vfo',{side,field:'Offset MHz',value:v})));continue;}if(['Frequency MHz','RX tone code','TX tone code','Busy Lock','Power code','Bandwidth','FHSS','Signalling code','Offset direction code','Step code','SQ Mode code'].includes(key)){const shown=key==='Power code'?['High','Low','Medium'][value]??value:value;const options=key==='Busy Lock'||key==='FHSS'?['Off','On']:key==='Bandwidth'?['Wide','Narrow']:key==='Power code'?['High','Low','Medium']:null;card.append(field(key,shown,v=>onEdit('vfo',{side,field:key,value:v}),options));}else card.append(pairs([[key,value]]));}wrap.append(card);}content.append(wrap);

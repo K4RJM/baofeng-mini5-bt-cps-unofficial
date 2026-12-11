@@ -19,7 +19,7 @@ test('Classic display edit stages one native CPS byte and uses the ordinary sett
  assert.deepEqual([fields[0].address,fields[0].offset,...fields[0].bytes],[0x9000,3,6]);
  assert.throws(()=>editClassicBacklight(original,'60 s',null));assert.throws(()=>editClassicBacklight(original,'8 s','1.0'));
 });
-test('APRS fields stay on-radio; Classic display controls follow the detected profile',()=>{
+test('Stock and v1.0 keep extended fields disabled while Classic display controls follow detection',()=>{
  class Element{constructor(tag){this.tag=tag;this.children=[];}append(...nodes){this.children.push(...nodes);}setAttribute(){}}
  const render=profile=>{const card=new Element('section');renderClassicSettings({createElement:t=>new Element(t)},card,profile);return card.children.filter(e=>e.tag==='fieldset');};
  for(const profile of [undefined,{checked:true}]){

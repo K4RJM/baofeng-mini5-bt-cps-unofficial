@@ -11,12 +11,67 @@ export function renderClassicSettings(d,card,profile){
  for(const value of BACKLIGHT){const o=el('option',value);o.value=value;select.append(o);}
  select.value=display??'';select.onchange=()=>profile.edit(select.value);
  label.append(select);fieldset.append(label);card.append(fieldset);
- const beacon=el('fieldset');beacon.disabled=true;beacon.append(el('legend','APRS Beacon'));
- const details=el('p',profile?.version?'Set these on the radio under APRS → Settings. Classic v1.0 keeps them outside the channel and settings file.':'Available on a UV-32 running Ham-Rx Classic.');
- beacon.append(details);
- for(const name of ['Callsign','SSID','Beacon mode','Beacon interval']){
-  const row=el('label');row.className='uv32-edit-field';const input=el('input');input.setAttribute('aria-label',name);input.placeholder='Set on radio';row.append(el('span',name),input);beacon.append(row);
- }
- card.append(beacon);
- if(profile?.version)card.append(el('p','The Classic GPS system selection and SK1, SK2, P1 and P2 assignments are also set on the radio.'));
+ renderAdvancedClassic(d,card,profile,true);
 }
+
+const keyActions=['None','Monitor','Scan','Scan Skip',null,'FM Radio',null,'NOAA',null,'Emergency','TX Power','Squelch Level','VFO / Memory','Switch A/B','Reverse','Bluetooth','GPS On/Off','Keypad Lock','Frequency Search','Select Zone','VOX On/Off','Battery Voltage','Talkaround','Hide Sub Channel','CTCSS/DCS Scan','Quick Channel','GPS Position','GPS Coordinates','APRS Hide','APRS'];
+const keys=['SK1','SK2','P1','P2'];
+export function renderAdvancedClassic(d,card,profile,beaconOnly=false){
+ const base=profile?.values;
+ const el=(tag,text)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const form=el('fieldset');form.id='uv32ClassicExtended';form.disabled=!base;
+ form.append(el('legend',beaconOnly?'APRS beacon settings':'Classic programmable settings'));
+ const group=title=>{const h=el('h4',title);form.append(h);};
+ const row=(text,input)=>{
+  const label=el('label');label.className='uv32-edit-field';input.setAttribute('aria-label',text);label.append(el('span',text),input);form.append(label);
+ };
+ const select=(title,at,items)=>{
+  const input=el('select'),current=base?.[at];
+  if(current===undefined||!items.some(([v])=>v===current)){
+   const option=el('option',current===undefined?'—':'Stored value '+current);option.value='';option.disabled=true;input.append(option);
+  }
+  for(const [v,name] of items){const opt=el('option',name);opt.value=String(v);input.append(opt);}
+  input.value=items.some(([v])=>v===current)?String(current):'';
+  input.onchange=()=>profile.stage(at,[Number(input.value)]);row(title,input);
+ };
+ const numeric=(title,at,min,max,word=false)=>{
+  const input=el('input');input.type='number';input.min=min;input.max=max;input.step=1;input.required=true;
+  input.value=base?String(base[at]+(word?256*base[at+1]:0)):'';
+  input.oninput=()=>{const n=input.valueAsNumber;profile.stage(at,input.validity.valid&&Number.isInteger(n)?(word?[n&255,n>>>8]:[n]):null,title);};row(title,input);
+ };
+ const indexed=labels=>labels.map((name,i)=>[i,name]);
+ if(!beaconOnly){
+  group('Short and long presses');
+  for(const [k,name] of keys.entries())for(const [held,press] of ['short','long'].entries()){
+   const choices=[[255,'Factory Default'],...keyActions.map((text,v)=>[v,text]).filter(([v,text])=>text&&(held||v!==9))];
+   select(name+' '+press+' press assignment',10+2*k+held,choices);
+  }
+  select('Long-press time',9,indexed(['500 ms','750 ms','1000 ms','1500 ms']));
+  numeric('Quick Channel (0 = off)',18,0,1000,true);
+  group('GPS, scanning and FM');
+  select('GPS satellite systems',8,[[255,'No preference set'],...indexed(['US GPS','EU Galileo','China BeiDou','Russia GLONASS','US + EU','All four'])]);
+  select('Time zone',20,Array.from({length:25},(_,i)=>[i-12&255,'UTC'+(i>12?'+':'')+(i-12)]));
+  select('Scan resume delay',21,[[255,'Follow scan mode'],...indexed(['0.5 s','1 s','2 s','3 s','5 s','10 s','15 s','20 s','30 s'])]);
+  select('FM Watch',22,indexed(['Off','On']));
+  group('APRS beacon');
+ }
+ const call=el('input');call.type='text';call.maxLength=6;call.autocapitalize='characters';
+ call.value=base?String.fromCharCode(...base.slice(0,6)).replace(/\0+$/,''):'';
+ call.oninput=()=>{
+  const value=call.value.toUpperCase();call.value=value;
+  const valid=!value||/^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{1,6}$/.test(value);
+  call.setCustomValidity(valid?'':'Use up to six letters and digits, including a letter and a digit.');
+  profile.stage(0,valid?Array.from({length:6},(_,i)=>value.charCodeAt(i)||0):null,'APRS callsign');
+ };row('APRS callsign',call);
+ numeric('APRS SSID',6,0,15);numeric('Beacon interval (minutes)',7,1,60);
+ const save=el('button','Save Classic settings');save.type='button';save.id='saveUv32Classic';save.disabled=!profile?.dirty||!!profile?.invalid;
+ save.onclick=()=>profile.save();form.append(save);card.append(form);
+ const message=!profile?.version?'Read a UV-32 running Ham-Rx Classic v1.1 to edit these settings.':
+  !base?(profile.version==='1.0'?'Classic v1.0 supports these settings on the radio. Install Classic v1.1 to program them here.':'Read the radio again to load its Classic settings.'):
+  'Save Classic settings writes these values to the radio and reads them back. The factory DAT format stores standard settings only. Automatic beaconing starts on the radio under APRS → Settings.';
+ card.append(el('p',message));
+ if(!base){
+  const download=el('a','Download Classic v1.1 for the UV-32');download.href='https://k4rjm.github.io/ham-rx-classic/v1.1/Ham-Rx_Classic_UV32_v1.1_Complete.zip';card.append(download);
+ }
+}
+

@@ -1,4 +1,4 @@
-import {identifyUv32Firmware} from './uv32-classic.mjs';
+import {identifyUv32Firmware,classicVersion,classicLine,hasClassicProfile,readProfile} from './uv32-classic.mjs';
 // UAT-only UV-32 cable read and write.
 // Protocol reference: CHIRP baofeng_uv17Pro.py (UV32 -> UV17ProGPS).
 import {UV32_BLOCKS,UV32_CHANNEL_BYTES,uv32ReadCommand,uv32Payload,decodeUv32Channels,uv32WireDecode} from './uv32-codec.mjs';
@@ -111,7 +111,11 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
    // All stock image bytes are complete. Exit clone mode before the optional firmware query.
    try{
     await send(Uint8Array.of(0x45));
-    if((await exact(1))[0]===6)onProfile(await identifyUv32Firmware(send,async()=> (await exact(1))[0]));
+    if((await exact(1))[0]===6){
+     const next=async()=> (await exact(1))[0],version=await identifyUv32Firmware(send,next);
+     onProfile(version,null);
+     if(hasClassicProfile(version))onProfile(version,await readProfile(command=>classicLine(send,next,command)));
+    }
    }catch(error){report.classicProbeError=error.message;}
    check();
   }
@@ -151,3 +155,25 @@ export async function writeUv32SerialImage(port,baseline,editedImage,{signal,pro
  finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{await port.close();}catch{}}
  report.completed=true;report.stage='complete';return report;
 }
+
+export async function withClassicCable(port,action){
+ await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+ let reader,writer,pending=[],timer;
+ try{
+  reader=port.readable.getReader();writer=port.writable.getWriter();
+  const next=async ms=>{
+   while(!pending.length){
+    let response;
+    try{response=await Promise.race([reader.read(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Classic cable reply timed out. Read the radio again.')),ms);})]);}
+    finally{clearTimeout(timer);}
+    if(response.done)throw Error('Classic programming cable disconnected.');
+    pending.push(...response.value);
+   }
+   return pending.shift();
+  };
+  const exchange=command=>classicLine(bytes=>writer.write(bytes),next,command);
+  if(!hasClassicProfile(classicVersion(await exchange('?CLASSIC'))))throw Error('This cable did not identify Classic firmware with programmable settings.');
+  return await action(exchange);
+ }finally{try{await reader?.cancel();}finally{reader?.releaseLock();writer?.releaseLock();await port.close();}}
+}
+

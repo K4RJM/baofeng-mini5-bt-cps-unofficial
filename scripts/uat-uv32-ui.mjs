@@ -3,8 +3,8 @@
 import {rt950Models} from './rt950-models.mjs';
 import {createRt950Workspace} from './rt950-workspace.mjs';
 import {installRadioBookmark} from './radio-bookmark.mjs';
-import {readUv32SerialImage,writeUv32SerialImage} from './uat-uv32-serial.mjs?v=20.66';
-import {bluetoothProfile,editClassicBacklight,editClassicScanRange} from './uv32-classic.mjs';
+import {readUv32SerialImage,writeUv32SerialImage,withClassicCable} from './uat-uv32-serial.mjs?v=20.66';
+import {hasClassicProfile,readProfile,writeProfile,bluetoothProfile,editClassicBacklight,editClassicScanRange} from './uv32-classic.mjs';
 import {openUv32Capture} from './uat-uv32-capture.mjs?v=20.70';
 import {createUv32Workspace} from './uat-uv32-workspace.mjs?v=20.70';
 import {readUv32ChirpImage,saveUv32ChirpImage,planUv32Import,stageUv32Import,editPendingUv32Channel,removeUv32Channels,uv32ChannelList} from './uv32-files.mjs';
@@ -37,7 +37,27 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   editedImage=next;preview={...capture,...uv32Preview(next),wireHex:uv32ImageToHex(next)};
   workspace.render();refresh();note(label+' staged. Use Write Bluetooth or Write Cable to save it.');
  };
+ const attachClassic=(link,version,values)=>({...link,version,values,draft:values?.slice(),errors:new Map()});
+ const profileDirty=p=>!!p?.draft&&p.draft.some((v,i)=>v!==p.values[i]);
+ const persistProfile=async (p,expectedPort)=>{
+  if(p?.errors.size)throw Error('Correct '+[...p.errors.values()].join(', ')+' before writing.');
+  if(!profileDirty(p))return false;
+  if(!p.live()||(expectedPort&&p.port!==expectedPort))throw Error('Use the same connected radio and cable that supplied the Classic settings.');
+  const after=p.draft.slice();
+  const saved=await p.transact(exchange=>writeProfile(exchange,p.values,after));
+  p.values=saved;p.draft=saved.slice();return true;
+ };
  const classicPanel=()=>({
+  values:currentClassic()?.draft,dirty:profileDirty(currentClassic()),invalid:currentClassic()?.errors.size,
+  stage:(offset,bytes,title)=>{
+   const p=currentClassic();if(!p?.draft)return;
+   if(bytes){p.draft.set(bytes,offset);p.errors.delete(offset);}else p.errors.set(offset,title);
+   note(p.errors.size?'Check '+[...p.errors.values()].join(', '):'Classic settings staged. Choose Save Classic settings.');refresh();
+  },
+  save:()=>run(async()=>{
+   const p=currentClassic();if(!p?.draft)throw Error('Read the Classic radio again.');
+   if(await persistProfile(p)){note('Classic settings saved and verified on the radio.');workspace.render();}
+  }),
   version:currentClassic()?.version,checked:!!currentClassic(),backlight:editedImage?.[0x8043],bluetooth:editedImage?.[0x8062],
   edit:value=>stageClassic('Backlight timer',[0x8043],image=>editClassicBacklight(image,value,currentClassic().version)),
   setScanRange:(low,high)=>stageClassic('VFO scan limits',[0x806c,0x806d,0x806e,0x806f],image=>editClassicScanRange(image,low,high)),
@@ -241,7 +261,8 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     const link=bluetoothProfile(radio);
     note('Identifying the UV-32 settings profile…');
     let version=null;try{version=await link.identify();}catch{/* Stock may leave the query unanswered. */}
-    classic={live:link.live,version};if(radio.rx.length)radio.disconnect();
+    let values=null;if(hasClassicProfile(version)){try{values=await readProfile(link.exchange);}catch(error){result.classicProbeError=error.message;}}
+    classic=attachClassic({live:link.live,transact:fn=>fn(link.exchange)},version,values);if(radio.rx.length)radio.disconnect();
    }
    classicEdits.clear();workspace.reset();note(classic?.version?'UV-32 read complete · Ham-Rx Classic v'+classic.version:radio.connected?'UV-32 channel read complete.':'UV-32 channel read complete. Use Connect at the top to reconnect.');
   }catch(error){note(error.message);throw error;}
@@ -253,9 +274,9 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   if(radio.connected)throw Error('Disconnect Bluetooth before starting a cable read');
   controller=new AbortController();note('Choose the UV-32 programming cable…');refresh();
   try{const port=await navigator.serial.requestPort();note('Reading UV-32 through the cable…');
-   let version=null;
-   capture=await readUv32SerialImage(port,{signal:controller.signal,onProfile:value=>{version=value;},progress:(n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 cable: block ${n}/${total} · read only`);}});
-   classic={live:()=>!radio.connected,version};classicEdits.clear();editedImage=uv32ImageFromHex(capture.wireHex);readBackup=editedImage.slice();importedSettings=null;fileOnly=false;datOnly=false;pending=[];undo=[];preview=capture;workspace.reset();note('UV-32 cable read complete: '+capture.preview.channels.length+' populated channels');
+   let version=null,values=null;
+   capture=await readUv32SerialImage(port,{signal:controller.signal,onProfile:(v,data)=>{version=v;values=data;},progress:(n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 cable: block ${n}/${total} · read only`);}});
+   classic=attachClassic({live:()=>!radio.connected,port,transact:fn=>withClassicCable(port,fn)},version,values);datTemplate=null;classicEdits.clear();editedImage=uv32ImageFromHex(capture.wireHex);readBackup=editedImage.slice();importedSettings=null;fileOnly=false;datOnly=false;pending=[];undo=[];preview=capture;workspace.reset();note('UV-32 cable read complete: '+capture.preview.channels.length+' populated channels');
   }catch(error){classic=null;output.textContent=error.message;throw error;}
   finally{controller=null;refresh();}
  });
@@ -263,10 +284,15 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   bluetoothWrite.onclick=()=>run(async()=>{
    const blocked=blockedBluetoothWrite();
    if(blocked)throw Error(blocked);
-   const baseline=capture,staged=editedImage;
+   const baseline=capture,staged=editedImage;let profileSaved=false;
    controller=new AbortController();
    note('Starting UV-32 Bluetooth channel write…');refresh();
    try{
+    if(classic?.port&&(classic.errors.size||profileDirty(classic)))throw Error('Use the original cable to save the staged Classic settings.');
+    profileSaved=await persistProfile(classic);
+    if(profileSaved&&!changedUv32Blocks(originalImage(),staged).length){
+     note('Classic settings saved and verified on the radio.');workspace.render();return;
+    }
     if(needsClassicCheck()&&!await bluetoothProfile(radio).identify())throw Error('Read a Ham-Rx Classic radio to write these Classic settings.');
     const report=await bluetooth.writeUv32Bluetooth(radio,baseline,staged,{
      signal:controller.signal,stage:note,fileSettings:importedSettings,classicBluetoothEdit:classicEdits.has(0x8062),
@@ -278,6 +304,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     note(`UV-32 Bluetooth write complete. All ${report.acknowledged} blocks acknowledged.${report.renamedBanks?' Bank names written.':''} ${connection}`);
     workspace.render();
    }catch(error){
+    if(profileSaved)throw Error('Classic settings were saved and verified. Channel/settings write stopped. '+error.message);
     note(error.message);throw error;
    }finally{controller=null;refresh();}
   });
@@ -290,11 +317,17 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   // Web Serial must be requested directly in the button's user activation.
   const portPromise=navigator.serial.requestPort();
   return run(async()=>{
-  controller=new AbortController();note('Choose the UV-32 programming cable…');refresh();
-  try{const port=await portPromise;note('Writing the complete UV-32 image…');const report=await writeUv32SerialImage(port,fileOnly?{kind:'uv32-chirp-image',wireHex:capture.wireHex}:capture,editedImage,{requireClassic:needsClassicCheck(),signal:controller.signal,progress:(stage,n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 ${stage}: block ${n}/${total}`);}});
+  controller=new AbortController();note('Choose the UV-32 programming cable…');refresh();let profileSaved=false;
+  try{const port=await portPromise;
+   profileSaved=await persistProfile(classic,port);
+   if(profileSaved&&!changedUv32Blocks(originalImage(),editedImage).length){
+    note('Classic settings saved and verified on the radio.');workspace.render();return;
+   }
+   note('Writing the complete UV-32 image…');const report=await writeUv32SerialImage(port,fileOnly?{kind:'uv32-chirp-image',wireHex:capture.wireHex}:capture,editedImage,{requireClassic:needsClassicCheck(),signal:controller.signal,progress:(stage,n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 ${stage}: block ${n}/${total}`);}});
    const updated={...capture,...uv32Preview(editedImage),wireHex:uv32ImageToHex(editedImage)};
    capture=fileOnly?updated:openUv32Capture(updated);preview=capture;undo=[];note(`UV-32 cable write complete. All ${report.completedBlocks} blocks acknowledged.`);workspace.render();
-  }catch(error){note(error.message);throw error;}
+  }catch(error){if(profileSaved)throw Error('Classic settings were saved and verified. Channel/settings write stopped. '+error.message);
+    note(error.message);throw error;}
   finally{controller=null;refresh();}
   });
  };
@@ -345,6 +378,9 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   save.textContent='↧ Save CHIRP .img';
   cancel.hidden=!controller;cancel.disabled=!controller||controller.signal.aborted;
   if(uv){
+   const extended=$('uv32ClassicExtended'),saveClassic=$('saveUv32Classic'),p=currentClassic();
+   if(extended)extended.disabled=busy||!p?.draft;
+   if(saveClassic)saveClassic.disabled=busy||!profileDirty(p)||!!p?.errors.size;
    const classicForm=$('uv32ClassicForm');
    if(classicForm)classicForm.disabled=busy||!currentClassic()?.version;
    for(const id of ['readRadio','writeRadio','verify'])$(id).disabled=true;

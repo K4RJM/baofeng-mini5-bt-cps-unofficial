@@ -4,7 +4,7 @@ const instructions={
  power:{name:'Power / Volume',turn:'Turn clockwise until the knob clicks to switch on; continue turning to raise volume. Turn counterclockwise to lower volume or switch off.'},
  encoder:{name:'Channel selector',turn:'Turn the top encoder to select another stored channel in channel mode.'},
  ptt:{name:'PTT',hold:'Hold while speaking to transmit on the selected channel or frequency. Release to receive.'},
- sk1:{name:'Side key SK1',short:'Choose Optional settings → Programmable keys → SK1 short press. This is the only UV-32 side-key action identified as customizable in the manufacturer manual. Ham-Rx Classic also offers short and long assignments for SK1, SK2, P1 and P2 under SK Keys on the radio.',shortOptions:[
+ sk1:{name:'Side key SK1',short:'Choose Optional settings → Programmable keys → SK1 short press. This is the only UV-32 side-key action identified as customizable in the manufacturer manual. With Classic v1.1, open Optional settings → Programmable keys to assign short and long presses for SK1, SK2, P1 and P2. On Classic v1.0, use SK Keys on the radio.',shortOptions:[
   ['FM broadcast radio','Turn broadcast FM reception on or off.'],
   ['Channel scan','Start or stop scanning saved channels or VFO frequencies. Scan resume settings apply.'],
   ['Frequency search','Detect a nearby transmitting frequency and attempt to identify its CTCSS or DCS tone.'],
@@ -91,7 +91,7 @@ export function renderUv32Help(d,target){
  const source=el(d,'p','muted radio-tutorial-source','Button functions follow the Baofeng UV-32 user manual.');card.append(source);host.append(card);workspace.append(host);
  const reference=el(d,'div','help-reference'),manualCard=el(d,'section','card');manualCard.append(el(d,'h3','','UV-32 manual'));
  const link=el(d,'a','','Open Baofeng UV-32 user manual ↗');link.href=manual;link.target='_blank';link.rel='noopener noreferrer';manualCard.append(link);
- manualCard.append(el(d,'p','muted','Only SK1 short press is identified as programmable. SK1 hold and both SK2 actions are fixed; the available SK1 choices are listed in the button guide. Button behavior may differ with radio firmware.'));
+ manualCard.append(el(d,'p','muted','On stock firmware, SK1 short press is programmable. The stock SK1 hold and SK2 actions are fixed. On Classic v1.1, read the radio and open Optional settings to program all eight key assignments.'));
  const testCard=el(d,'section','card');testCard.append(el(d,'h3','','Cable programming'));
  const steps=el(d,'ol');for(const instruction of [
   'Close the stock CPS. Turn on the UV-32 and connect its programming cable.',
