@@ -70,7 +70,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
  const append=sidebar('rt950Append','＋ Append channels',()=>chooseFile(true));
  const dat=sidebar('rt950SaveDat',profile.id==='rt950pro'?'↧ Save CPS .dat':'↧ Save Radtel .dat',()=>run(async()=>{
   if(draft.overflow?.length)throw Error(capacityMessage());
-  fileTools.save(saveNative(draft,layout,nativeTemplate),'rt950pro-edited.dat','application/octet-stream');
+  fileTools.saveDatCopy(saveNative(draft,layout,nativeTemplate),profile.short);
   note('Saved Radtel CPS DAT.'+(layout==='960'?' CPS 1.3.3 displays the 960 channel slots in its 10-zone layout.':''));
  }));
  const save=sidebar('rt950Save','↧ Save workspace',()=>download(draft,profile.id+'-edited.json'));

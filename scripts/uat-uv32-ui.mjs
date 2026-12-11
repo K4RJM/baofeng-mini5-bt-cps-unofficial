@@ -108,7 +108,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
    }
    const bytes=writeUv32Dat(updateUv32Dat(template,image));
    readUv32Dat(bytes);
-   fileTools.save(bytes,'uv32-edited.dat','application/octet-stream');
+   fileTools.saveDatCopy(bytes,'UV-32');
    note(original?'Saved UV-32 DAT with settings from the original DAT.':'Saved UV-32 DAT. Fields unavailable from this workspace use stock CPS defaults.');
   }catch(error){note(error.message);}
  };

@@ -92,6 +92,13 @@ function sync(){
 }
 function workspaceStatus(){message(`${filename} · ${data.channelList[0].slice(0,999).filter(c=>c.rxFreq).length} / 999 channels · ${dirty?'Unsaved changes':'Ready'}${loadedSource?'':' · Read a radio or open a supported .dat / .img to enable writing.'}`);}
 function load(next,name,fromRadio=null,fromImage=null){imageSource=fromImage;newChannelDraft=null;inlineDraft=null;if(!fromRadio)startReport('idle');data=next;baseline=structuredClone(next);filename=name;loadedSource=true;dirty=false;history=[];selected.clear();backup=fromRadio;writePlan=null;attempted=false;page=0;search='';tab='Channels';render();sync();workspaceStatus();}
+function saveDatCopy(bytes,model){
+ const now=new Date();
+ const pad=(value,length=2)=>String(value).padStart(length,'0');
+ const date=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+ const time=pad(now.getHours())+'-'+pad(now.getMinutes())+'-'+pad(now.getSeconds())+'-'+pad(now.getMilliseconds(),3);
+ save(bytes,'Ham-Rx_'+model.replace(/\s+/g,'-')+'_'+date+'_'+time+'.dat');
+}
 function save(bytes,name,type='application/octet-stream'){const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function btn(label,action,title){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{try{action();}catch(e){message(e.message);}};if(title)b.title=title;return b;}
 function textEl(tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;}
@@ -309,7 +316,7 @@ if($('writeMini5Cable'))$('writeMini5Cable').onclick=()=>{
   });
  }catch(error){message(error.message);}
 };
-$('backup').onclick=()=>{try{save(radioDat(backup.raw,schemas),'mini5-original-radio-backup.dat');message('Original radio read download requested as native CPS DAT. It does not include firmware or unmapped memory.');}catch(e){message(e.message);}};
+$('backup').onclick=()=>{try{saveDatCopy(radioDat(backup.raw,schemas),'MINI-5');message('Original radio read download requested as native CPS DAT. It does not include firmware or unmapped memory.');}catch(e){message(e.message);}};
 $('writeRadio').onclick=()=>{try{if(busy||attempted||!loadedSource)return;checked();const prepared=makePlan(data,options);writePlan=prepared;$('writeSummary').textContent=`${data.channelList[0].slice(0,999).filter(c=>c.rxFreq).length} populated channels. All CPS channels, VFOs, optional settings and DTMF will be written in 262 blocks; this is not a channel-only update.`;$('hasBackup').checked=false;$('confirmWrite').disabled=true;$('warning').showModal();}catch(e){message('Write blocked: '+e.message);}};
 $('hasBackup').onchange=()=>{$('confirmWrite').disabled=!$('hasBackup').checked;};
 $('confirmWrite').onclick=()=>{if(busy||attempted||!writePlan||!$('hasBackup').checked)return;$('warning').close();attempted=true;resetRequired=true;return run(async()=>{await connect();await radio.upload(writePlan,null,{confirmed:true,progress});releaseAfterAcknowledgedWrite(radio);message('All 262 blocks acknowledged. Programming is not verified. '+(radio.report.browserLinkCleanup?.outcome==='cleanup-failed'?'Browser disconnect failed; see the connection log. ':'Browser disconnect requested; ')+ 'wait for the radio to finish rebooting, then choose Read back & verify. Writing is locked for this source; no automatic retry.');});};
@@ -327,7 +334,7 @@ $('file').onchange=()=>{
  }catch(e){message('File not loaded; current workspace retained. '+e.message);}});
 };
 $('saveImg').onclick=()=>{try{checked();save(exportChirpImage(data,options,{raw:imageSource?.raw||backup?.raw,baseline}),filename+'-edited.img');message('CHIRP UV-5R Mini image download requested. Unchanged imports/reads retain captured bytes; edited exports rebuild the factory-compatible layout. Keep the original file as a backup.');}catch(e){message('Image export blocked: '+e.message);}};
-$('save').onclick=()=>{try{checked();save(writeDat(data,schemas),filename+'-edited.dat');sync();workspaceStatus();message('Download requested. Confirm the .dat file appears in your downloads before closing this workspace.');}catch(e){message('Save blocked: '+e.message);}};
+$('save').onclick=()=>{try{checked();saveDatCopy(writeDat(data,schemas),'MINI-5');sync();workspaceStatus();message('Download requested. Confirm the .dat file appears in your downloads before closing this workspace.');}catch(e){message('Save blocked: '+e.message);}};
 for(const [button,dialog] of [['cancel','editor'],['deleteCancel','deleteDialog'],['cancelWrite','warning'],['resetCancel','resetSession'],['moveCancel','moveDialog']])$(button).onclick=()=>$(dialog).close();
 $('help').onclick=()=>{tab='Radio & help';render();};
 $('whatsNew').onclick=()=>$('releaseNotes').showModal();

@@ -46,7 +46,7 @@ app=replaceOnce(app,"$('content').inert=busy;$('tabs').inert=busy;","$('content'
 app=replaceOnce(app,"$('help').onclick=()=>{tab='Radio & help';render();};","$('help').onclick=()=>{if(uatUv32Reader?.openHelp())return;tab='Radio & help';render();};");
 app+="\n{\n";
 app="import {readUv32ZoneFiles} from './csv-import.mjs';\n"+app;
-app+="const fileTools={save,openChannelAppend,readMiniFile:async file=>/\\.img$/i.test(file.name)?(await readImageFile(file)).data:readDatFile(file,schemas),readZoneFiles:(files,settings)=>readUv32ZoneFiles(files,{options,charset,...settings}),readChannelFile:(file,settings)=>/\\.rdt$/i.test(file.name)?readRdtFile(file,{options,charset,...settings}):readCsvFile(file,{options,charset,...settings})};\n";
+app+="const fileTools={save,saveDatCopy,openChannelAppend,readMiniFile:async file=>/\\.img$/i.test(file.name)?(await readImageFile(file)).data:readDatFile(file,schemas),readZoneFiles:(files,settings)=>readUv32ZoneFiles(files,{options,charset,...settings}),readChannelFile:(file,settings)=>/\\.rdt$/i.test(file.name)?readRdtFile(file,{options,charset,...settings}):readCsvFile(file,{options,charset,...settings})};\n";
 app+="uatUv32Reader=installUv32Reader({radio,run,connect,message,refresh:sync,renderMini5:render,workspaceStatus,fileTools,bluetooth:{captureUv32Channels,writeUv32Bluetooth}});sync();\n}\n";
 app=app.replace(/<li><strong>Save diagnostic report<\/strong>.*?<\/li>/g,'')
  .replace(/<p><a href="docs\/testing-compatibility.html".*?<\/p>/,'')
