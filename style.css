@@ -235,12 +235,14 @@ dialog#appendDialog.csv-import-dialog{width:min(1160px,96vw);padding:18px}
 #channelTableWrap .inline-control,.uv32-channel-editor :is(input,select),#editor :is(input,select){font-family:inherit}
 
 .topbar .radio-heading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;min-width:0}
-.radio-picker:has(option[value=""]:checked){padding:5px 10px;color:light-dark(#aa1726,#ff9ca6)}
-.radio-picker:has(option[value=""]:checked) .radio-brand-crop{display:none}
+.radio-picker:has(option[value=""]:checked){color:light-dark(#aa1726,#ff9ca6)}
+.radio-picker:has(option[value=""]:checked) .radio-brand-crop{visibility:hidden}
 .radio-picker select option[value=""]{color:light-dark(#aa1726,#ff9ca6)}
 .radio-picker select option:not([value=""]){color:var(--text)}
 .radio-picker{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;padding:1px 9px 1px 6px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
-.radio-picker h1{margin:0}
+.radio-picker{min-height:58px}
+.radio-picker h1{margin:0;min-width:0}
+.radio-picker h1::after{content:"Radtel RT-950 Pro";display:block;height:0;visibility:hidden;white-space:nowrap}
 .radio-picker::after{content:"";width:6px;height:6px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .radio-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .radio-picker:hover,.radio-picker:focus-within{border-color:var(--blue)}

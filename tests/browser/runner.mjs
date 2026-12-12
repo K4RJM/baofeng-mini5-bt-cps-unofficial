@@ -146,7 +146,7 @@ document.getElementById('start').onclick=async()=>{
   await check('Factory column order, compact rows, striping and responsive overflow',async()=>{
    frame.style.width='1600px';await new Promise(resolve=>h.w.requestAnimationFrame(resolve));
    const headers=[...h.d.querySelectorAll('#channelTableWrap th')].map(x=>x.textContent);
-   assert(JSON.stringify(headers)===JSON.stringify(['','Ch','RX MHz','RX tone','TX MHz','TX tone','Power','BW','Scan','DTMF','PTT-ID','Signal','Busy lock','FHSS','Name','Actions']),'Factory CPS column order');
+   assert(JSON.stringify(headers)===JSON.stringify(['','Ch','Name','RX MHz','RX tone','TX MHz','TX tone','Power','BW','Scan','DTMF','PTT-ID','Signal','Busy lock','FHSS','Actions']),'Name-first channel column order');
    const rows=[...h.d.querySelectorAll('.channel-row')];assert(rows[0].cells.length===16,'All factory fields displayed');
    assert(rows[0].getBoundingClientRect().height<=32,'Desktop rows must be compact');
    const ins=[...rows[0].querySelectorAll('button')].find(b=>b.textContent==='Ins Ch');assert(ins?.title==='Insert new channel above','Insertion label and tooltip');

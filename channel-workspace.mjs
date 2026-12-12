@@ -1,7 +1,7 @@
 // Workspace-only operations. No transport, memory mapping or radio commands.
 import {padFrequency,editedName} from './fields.mjs';
 import {validateEdits} from './validation.mjs';
-export const channelKeys=['rxFreq','strRxCtsDcs','txFreq','strTxCtsDcs','txPower','bandwide','scanAdd','sqMode','pttid','signalGroup','busyLock','fhss','name'];
+export const channelKeys=['name','rxFreq','strRxCtsDcs','txFreq','strTxCtsDcs','txPower','bandwide','scanAdd','sqMode','pttid','signalGroup','busyLock','fhss'];
 const validIndex=i=>Number.isInteger(i)&&i>=0&&i<999;
 export function inlineChannelEdit(data,baseline,index,key,raw,options,charset){
  if(!validIndex(index)||!channelKeys.includes(key))throw Error('Invalid channel cell.');
