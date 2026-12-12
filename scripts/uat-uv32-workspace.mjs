@@ -130,7 +130,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   $('pageTitle').textContent=section==='Channels'?(zone?`Channels · Bank ${zone}`:'Channels · All banks'):section;
   $('pageDescription').textContent=section==='Channels'?'Edit UV-32 channels by bank.':section==='VFO A / B'?'Edit the two frequency-mode memories.':section==='Radio & help'?'UV-32 controls and operating instructions.':section==='DTMF'?'Edit DTMF codes, names and timing.':'Edit UV-32 radio settings.';
   $('sourceTag').textContent=capture?(capture.kind==='uv32-channel-file'?'UV-32 channel file':capture.kind==='uv32-channel-read-v1'?'UV-32 Bluetooth read':capture.kind==='uv32-cable-full-read-v1'?'UV-32 full read':'UV-32 file'):'Blank UV-32 workspace';
-  $('brandTitle').textContent='Ham-Rx Baofeng UV-32';
+  $('brandTitle').textContent='Baofeng UV-32';
   if(getClassic?.().version)$('sourceTag').textContent+=' · Classic v'+getClassic().version+' · APRS Beacon';
   const image=$('brandRadioImage');image.src='assets/uv32-front.webp';image.alt='Baofeng UV-32';image.parentElement.classList.add('uv32-brand-image');
   const nav=$('tabs');nav.replaceChildren();for(let i=0;i<sections.length;i++){
@@ -340,5 +340,5 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   function renderChannelsOnly(){paint();}
   paint();
  }
- return {render,selectedBank:()=>zone>=1&&zone<=10?zone:1,openHelp(){section='Radio & help';render();},reset(bank=1){section='Channels';zone=bank;search='';showEmpty=false;page=0;render();},restoreBrand(){const image=$('brandRadioImage');image.src='assets/mini5-blue.png';image.alt='Blue Baofeng MINI-5';image.parentElement.classList.remove('uv32-brand-image');$('brandTitle').textContent='Ham-Rx Baofeng Mini-5';}};
+ return {render,selectedBank:()=>zone>=1&&zone<=10?zone:1,openHelp(){section='Radio & help';render();},reset(bank=1){section='Channels';zone=bank;search='';showEmpty=false;page=0;render();},restoreBrand(){const image=$('brandRadioImage');image.src='assets/mini5-blue.png';image.alt='Blue Baofeng MINI-5';image.parentElement.classList.remove('uv32-brand-image');$('brandTitle').textContent='Baofeng Mini-5';}};
 }

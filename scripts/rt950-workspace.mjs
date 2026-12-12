@@ -123,8 +123,8 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   await action(port);
  }
  async function readRadio(port){
+  if(!port&&!link?.device?.gatt.connected)await chooseRadio();
   const session=link,key=port??deviceKey(session?.device);
-  if(!port&&!session?.device?.gatt.connected)throw Error('Use Connect at the top before reading.');
   const uncertain=!!radios.get(key)?.pending?.length;
   const merge=!uncertain&&(restoreFile||!!draft.overflow?.length||!sameImage(base,draft));
   if(uncertain&&!confirm('Read the current radio contents and replace the uncertain workspace? Save the workspace first to retain your edits.'))return;
@@ -256,7 +256,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
  }
  function render(){
   if(!active)return;
-  $('brandTitle').textContent='Ham-Rx '+profile.name;
+  $('brandTitle').textContent=profile.name;
   document.documentElement.dataset.screen=screen==='Channels'?'channels':'other';
   $('tabs').replaceChildren(...Object.entries(pages).map(([s,icon])=>{
    const b=button(icon+' '+s,()=>{screen=s;render();});b.classList.toggle('active',s===screen);if(s===screen)b.setAttribute('aria-current','page');return b;
@@ -487,7 +487,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
    const source=(radioState()?.pending?.length||radios.get(lastCablePort)?.pending?.length)?'Write incomplete':restoreFile?(draft.factoryDat?'Radtel CPS DAT':profile.short+' backup'):original?profile.short+' radio read':profile.short+' workspace';
    $('sourceTag').textContent=source;
    dat.disabled=busy||!!draft.overflow?.length;dat.title=draft.overflow?.length?capacityMessage():'Download a native RT-950 Pro factory CPS file.';
-   read.disabled=busy||!connected;write.disabled=busy||!!draft.overflow?.length||!navigator.bluetooth||!window.isSecureContext||!hasWorkspace();
+   read.disabled=busy||!navigator.bluetooth||!window.isSecureContext;write.disabled=busy||!!draft.overflow?.length||!navigator.bluetooth||!window.isSecureContext||!hasWorkspace();
    write.title=hasWorkspace()?'Send the current workspace over Bluetooth.':'Open a workspace or add channels to write.';
    const serial=window.isSecureContext&&!!navigator.serial;
    cableRead.disabled=busy||!serial;

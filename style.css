@@ -374,3 +374,37 @@ dialog#radioBookmarkDialog{width:min(27rem,94vw);padding:18px}
  .workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto}
  .workspace-head:has(#uv32FirmwareUpdate:not([hidden])) .risk-banner{grid-column:1/-1;grid-row:2}
 }
+
+/* Shared programmer layout */
+.hamrx-mark{display:flex;align-items:center;font-size:22px;font-weight:700;letter-spacing:-.8px;white-space:nowrap}
+.hamrx-mark b{color:var(--blue)}
+.hamrx-mark span{display:flex;gap:3px;align-items:center;margin-right:9px}
+.hamrx-mark i{width:3px;height:10px;border-radius:3px;background:var(--blue)}
+.hamrx-mark i:nth-child(even){height:20px}
+.hamrx-mark i:nth-child(3){height:30px}
+.topbar .brand>.hamrx-mark{gap:0;flex-wrap:nowrap}
+.hamrx-sidebar[hidden],.hamrx-sidebar [hidden],.hamrx-sidebar #tabs button:last-child{display:none!important}
+aside.hamrx-sidebar{display:flex;flex-direction:column;gap:0;padding:0 10px 10px;overflow-y:auto}
+.hamrx-sidebar details{flex:none;border-bottom:1px solid var(--border);padding:5px 0}
+.hamrx-sidebar summary{list-style:none;cursor:pointer;padding:5px 8px;color:var(--muted);font-size:11px;letter-spacing:1.25px;text-transform:uppercase;font-weight:700}
+.hamrx-sidebar summary:after{content:'+';float:right}
+.hamrx-sidebar details[open] summary:after{content:'−'}
+.hamrx-sidebar details button,.hamrx-sidebar #tabs button{display:block;width:100%;text-align:left;padding:4px 8px;min-height:27px;font-size:13px;line-height:1.25;white-space:normal}
+.hamrx-sidebar details button:not(.active):not(:hover){background:transparent;border-color:transparent;color:var(--text)}
+.hamrx-sidebar #tabs{display:block}
+.hamrx-sidebar details .header-connect{display:block;margin:0}
+.hamrx-sidebar .header-connect .connection{display:flex;align-items:center;padding:3px 7px;gap:6px}
+.hamrx-sidebar .connection strong{font-size:13px;color:var(--muted)}
+.hamrx-sidebar .is-online .connection strong{color:light-dark(#006c45,#75e1b1)}
+.hamrx-sidebar #connectionHint{white-space:normal;font-size:12px}
+.hamrx-sidebar .bluetooth-status{width:18px}
+.hamrx-sidebar .gps-reminder{font-size:12px;line-height:1.35;margin:5px 8px;color:var(--warning-text)!important}
+.hamrx-sidebar .radio-inputs{border:0;padding:0;gap:0}
+.hamrx-sidebar #connect{color:var(--blue)}
+.hamrx-sidebar .side-bottom{padding-top:8px}
+@media(max-width:750px){
+ aside.hamrx-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-height:none}
+ .hamrx-sidebar .side-bottom{grid-column:1/-1}
+ .topbar .brand{flex-wrap:wrap}
+ .topbar .hamrx-mark{font-size:18px}
+}
