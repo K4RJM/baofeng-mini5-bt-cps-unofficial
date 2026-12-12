@@ -37,6 +37,14 @@ html=replaceOnce(html,'</style></head>','.uv32-channel-editor{width:min(950px,94
 html=replaceOnce(html,'</style></head>','.uv32-dtmf-local-id th{white-space:nowrap}.uv32-dtmf-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:950px;margin-top:18px}.uv32-dtmf-settings .uv32-edit-field{max-width:none}@media(max-width:700px){.uv32-dtmf-settings{grid-template-columns:1fr}}'+'</style></head>');
 html=replaceOnce(html,`<script type="module" src="app.mjs?v=${base}"></script>`,
  `<script type="module">import('./app.mjs?v=${revision}').catch(error=>{console.error(error);document.getElementById('status').textContent='Editor files could not load. Refresh this page to try again.';});</script>`);
+// Only the old public entry page forwards. The canonical page loads this same build.
+if(live){
+ html=replaceOnce(html,'<head>',`<head><script>
+ if(location.hostname==='k4rjm.github.io' && ['/baofeng-mini5-bt-cps-unofficial/','/baofeng-mini5-bt-cps-unofficial/index.html'].includes(location.pathname)){
+   location.replace('/ham-rx/'+location.search+location.hash);
+ }
+ </script>`);
+}
 await writeFile('dist/index.html',html);
 let app=await readFile('dist/app.mjs','utf8');
 const bluetoothImports="import {captureUv32Channels} from './uat-uv32-read.mjs';\nimport {writeUv32Bluetooth} from './uat-uv32-write.mjs';\n";
