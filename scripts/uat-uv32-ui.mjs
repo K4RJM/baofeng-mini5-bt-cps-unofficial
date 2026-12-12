@@ -535,7 +535,12 @@ function installSidebar(d,gpsWarning){
        'radioWorkspace',...family('Save'),
        'backup','uv32ReadBackup',...family('Backup'));
  const firmware=group('Firmware','uv32FirmwareMenu');
- const help=group('Help','help','whatsNew');
+ const news=d.createElement('a');
+ news.href='https://k4rjm.github.io/#articles';
+ news.target='_blank';news.rel='noopener';
+ news.textContent='Project News ↗';
+ news.style.cssText='display:block;padding:3px 8px;font-size:13px;color:var(--blue)';
+ const help=group('Help','help','whatsNew',news);
  byId('help').textContent='ⓘ  Radio & help';
  byId('uv32FirmwareMenu').textContent='↻  Check / Install firmware';
  connection.after(byId('uatUv32Cancel'));
