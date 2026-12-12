@@ -20,3 +20,20 @@ test('UV-32 help distinguishes programmable SK1 from fixed SK2 actions',()=>{
  assert.match(textOf(panel),/sweep function/i);assert.match(textOf(panel),/fixed/i);assert.match(textOf(panel),/opening the squelch/i);
  assert.doesNotMatch(textOf(root),/Skey2 Short|SK2 shortcut selector/);
 });
+
+test('UV-32 guide follows the read and switches without changing the profile',()=>{
+ const document={createElement:tag=>new Element(tag),createElementNS:(_ns,tag)=>new Element(tag)};
+ for(const version of [null,'1.1.4']){
+  const root=new Element('main'),profile={version};
+  renderUv32Help(document,root,profile);
+  const picker=root.querySelectorAll('select')[0];
+  assert.equal(picker.value,version?'classic':'stock');
+  root.querySelectorAll('path').find(x=>x.dataset.radioKey==='p2').onclick();
+  for(const mode of ['classic','stock']){
+   picker.value=mode;picker.onchange();
+   assert.equal(textOf(root).includes('Long press only: Emergency'),mode==='classic');
+   assert.equal(root.querySelectorAll('a')[0].href.includes('UV32-Classic'),mode==='classic');
+   assert.equal(profile.version,version);
+  }
+ }
+});

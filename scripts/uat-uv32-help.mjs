@@ -1,10 +1,12 @@
+import {classicKeyChoices} from './uv32-classic-ui.mjs';
+
 // UV-32 button guide checked against the supplied Baofeng UV-32 user manual.
 const manual='https://baofeng.s3.amazonaws.com/Baofeng_UV-32_User_Manual_20250210.pdf';
 const instructions={
  power:{name:'Power / Volume',turn:'Turn clockwise until the knob clicks to switch on; continue turning to raise volume. Turn counterclockwise to lower volume or switch off.'},
  encoder:{name:'Channel selector',turn:'Turn the top encoder to select another stored channel in channel mode.'},
  ptt:{name:'PTT',hold:'Hold while speaking to transmit on the selected channel or frequency. Release to receive.'},
- sk1:{name:'Side key SK1',short:'Choose Optional settings → Programmable keys → SK1 short press. This is the only UV-32 side-key action identified as customizable in the manufacturer manual. With Classic v1.1, open Optional settings → Programmable keys to assign short and long presses for SK1, SK2, P1 and P2. On Classic v1.0, use SK Keys on the radio.',shortOptions:[
+ sk1:{name:'Side key SK1',short:'Choose Optional settings → Programmable keys → SK1 short press. This is the only UV-32 side-key action identified as customizable in the manufacturer manual.',shortOptions:[
   ['FM broadcast radio','Turn broadcast FM reception on or off.'],
   ['Channel scan','Start or stop scanning saved channels or VFO frequencies. Scan resume settings apply.'],
   ['Frequency search','Detect a nearby transmitting frequency and attempt to identify its CTCSS or DCS tone.'],
@@ -48,7 +50,29 @@ const svgNode=(d,tag,attributes)=>{
  return node;
 };
 const el=(d,tag,cls,text)=>{const node=d.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-export function renderUv32Help(d,target){
+export function renderUv32Help(d,target,profile){
+ const keyNames=['sk1','sk2','p1','p2'];
+ const shortChoices=classicKeyChoices(false);
+ const longChoices=classicKeyChoices(true);
+ const guide=(container,key)=>{
+  const index=keyNames.indexOf(key);
+  const name=index<0?'SK1, SK2, P1 and P2':key.toUpperCase();
+  container.append(el(d,'h4','tutorial-action-title','Classic · '+name));
+  if(index>=0 && profile?.values){
+   for(const held of [0,1]){
+    const value=profile.values[10+2*index+held];
+    const label=(held?longChoices:shortChoices).find(([id])=>id===value)?.[1]??'Unknown';
+    container.append(el(d,'p','',(held?'Long':'Short')+' press: '+label));
+   }
+  }
+  container.append(el(d,'p','','Assign each press in Optional settings → Programmable keys, then choose Save Classic settings. On Classic v1.0, use SK Keys on the radio.'));
+  container.append(el(d,'h4','tutorial-action-title','Short and long press'));
+  const list=el(d,'ul');
+  list.style.columns='10rem';list.style.paddingLeft='1.3em';
+  for(const [,label] of shortChoices)list.append(el(d,'li','',label));
+  const extra=longChoices.filter(([id])=>!shortChoices.some(([v])=>v===id));
+  container.append(list,el(d,'p','','Long press only: '+extra.map(([,label])=>label).join(', ')+'.'));
+ };
  const workspace=el(d,'div','help-workspace uv32-help-workspace');
  const host=el(d,'div','help-tutorial-host'),card=el(d,'section','card radio-tutorial-card');
  const heading=el(d,'div','uv32-tutorial-head');card.append(heading);
@@ -59,9 +83,21 @@ export function renderUv32Help(d,target){
  const sideKeys=svgNode(d,'g',{class:'uv32-side-keys'}),photo=svgNode(d,'svg',{'aria-label':'Front of the Baofeng UV-32',viewBox:'-48 0 588 1230'});
  photo.append(svgNode(d,'image',{href:'assets/uv32-front.webp',width:633,height:1254,'aria-hidden':'true'}));photo.append(sideKeys);drawing.append(photo);
  const panel=el(d,'section','radio-tutorial-panel');panel.id='uv32RadioTutorialPanel';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
+ const picker=el(d,'select');
+ picker.id='uv32HelpFirmware';
+ picker.setAttribute('aria-label','Firmware guide');
+ for(const [value,label] of [['stock','Stock'],['classic','Ham-Rx Classic']]){
+  const option=el(d,'option','',label);option.value=value;picker.append(option);
+ }
+ picker.value=profile?.version?'classic':'stock';
+ const label=el(d,'label','','Guide for ');label.append(picker);heading.append(label);
  const buttons=[];
+ let activeKey;
  const show=key=>{const info=instructions[key];panel.replaceChildren(el(d,'h3','tutorial-key-title',`Key: ${info.name}`));panel.scrollTop=0;
-  for(const [field,heading] of [['turn','Turn'],['short','Short press'],['hold','Press and hold'],['combo','PTT + SK1']])if(info[field]){
+  activeKey=key;
+  if(picker.value==='classic' && keyNames.includes(key)){
+   guide(panel,key);
+  }else for(const [field,heading] of [['turn','Turn'],['short','Short press'],['hold','Press and hold'],['combo','PTT + SK1']])if(info[field]){
    panel.append(el(d,'h4','tutorial-action-title',heading),el(d,'p','',info[field]));
    if(field==='short'&&info.shortOptions){const list=el(d,'ul','tutorial-options');for(const [label,description] of info.shortOptions){const item=el(d,'li'),name=el(d,'strong','',label+' — ');item.append(name,d.createTextNode?d.createTextNode(description):el(d,'span','',description));list.append(item);}panel.append(list);}
   }
@@ -88,10 +124,12 @@ export function renderUv32Help(d,target){
  };
  panel.append(el(d,'span','tag','Interactive guide'),el(d,'h3','','Choose a radio button'),el(d,'p','','Choose a control on the graphic to see its short press, hold, and combined actions.'));
  layout.append(drawing,panel);card.append(layout);
- const source=el(d,'p','muted radio-tutorial-source','Button functions follow the Baofeng UV-32 user manual.');card.append(source);host.append(card);workspace.append(host);
+ const source=el(d,'p','muted radio-tutorial-source','Stock button functions follow the Baofeng manual. Select SK1, SK2, P1 or P2 for Classic assignments.');card.append(source);host.append(card);workspace.append(host);
  const reference=el(d,'div','help-reference'),manualCard=el(d,'section','card');manualCard.append(el(d,'h3','','UV-32 manual'));
- const link=el(d,'a','','Open Baofeng UV-32 user manual ↗');link.href=manual;link.target='_blank';link.rel='noopener noreferrer';manualCard.append(link);
- manualCard.append(el(d,'p','muted','On stock firmware, SK1 short press is programmable. The stock SK1 hold and SK2 actions are fixed. On Classic v1.1, read the radio and open Optional settings to program all eight key assignments.'));
+ const classic=el(d,'a','','Ham-Rx Classic owner’s manual · v1.0 (PDF) ↗');
+ classic.href='docs/manuals/UV32-Classic-v1.0.pdf';classic.target='_blank';classic.rel='noopener noreferrer';
+ 
+ const link=el(d,'a','','Open Baofeng UV-32 user manual ↗');link.href=manual;link.target='_blank';link.rel='noopener noreferrer';
  const testCard=el(d,'section','card');testCard.append(el(d,'h3','','Cable programming'));
  const steps=el(d,'ol');for(const instruction of [
   'Close the stock CPS. Turn on the UV-32 and connect its programming cable.',
@@ -99,5 +137,25 @@ export function renderUv32Help(d,target){
   'Choose Write Cable and select the programming cable.',
   'Keep the cable connected until all blocks are acknowledged.'
  ])steps.append(el(d,'li','',instruction));testCard.append(steps);
- reference.append(manualCard,testCard);workspace.append(reference);target.append(workspace);
+ const keys=el(d,'section','card');
+ function updateGuide(){
+  const custom=picker.value==='classic';
+  manualCard.replaceChildren(el(d,'h3','','UV-32 manual'),custom?classic:link);
+  keys.replaceChildren();
+  if(custom){
+   keys.append(el(d,'h3','','Programmable keys'));
+   guide(keys);
+   source.textContent='Select SK1, SK2, P1 or P2 for Classic assignments. The guide selector only changes help.';
+  }else{
+   keys.append(el(d,'h3','','Stock controls'),el(d,'p','','Only SK1 short press has a selectable function. SK1 hold, SK2, P1 and P2 use the stock actions.'));
+   const list=el(d,'ul');
+   for(const [name] of instructions.sk1.shortOptions)list.append(el(d,'li','',name));
+   keys.append(list);
+   source.textContent='Stock controls follow the Baofeng manual. The guide selector only changes help.';
+  }
+  if(activeKey)show(activeKey);
+ }
+ picker.onchange=updateGuide;
+ updateGuide();
+ reference.append(manualCard,keys,testCard);workspace.append(reference);target.append(workspace);
 }

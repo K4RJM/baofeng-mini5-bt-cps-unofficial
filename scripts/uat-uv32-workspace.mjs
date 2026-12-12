@@ -181,7 +181,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    settings.append(left,right);card.append(settings);content.append(card);
   }else if(section==='APRS / Classic'){
    const card=box('Ham-Rx Classic');renderClassicSettings(d,card,getClassic?.());content.append(card);
-  }else{renderUv32Help(d,content);}
+  }else{renderUv32Help(d,content,getClassic?.());}
   if(!capture?.readout&&['DTMF','VFO A / B','Optional settings'].includes(section)){
    for(const field of content.querySelectorAll('input,select'))field.disabled=true;
   }

@@ -15,6 +15,9 @@ export function renderClassicSettings(d,card,profile){
 }
 
 const keyActions=['None','Monitor','Scan','Scan Skip',null,'FM Radio',null,'NOAA',null,'Emergency','TX Power','Squelch Level','VFO / Memory','Switch A/B','Reverse','Bluetooth','GPS On/Off','Keypad Lock','Frequency Search','Select Zone','VOX On/Off','Battery Voltage','Talkaround','Hide Sub Channel','CTCSS/DCS Scan','Quick Channel','GPS Position','GPS Coordinates','APRS Hide','APRS'];
+export function classicKeyChoices(held){
+ return [[255,'Factory Default'],...keyActions.map((text,v)=>[v,text]).filter(([v,text])=>text&&(held||v!==9))];
+}
 const keys=['SK1','SK2','P1','P2'];
 export function renderAdvancedClassic(d,card,profile,beaconOnly=false){
  const base=profile?.values;
@@ -43,7 +46,7 @@ export function renderAdvancedClassic(d,card,profile,beaconOnly=false){
  if(!beaconOnly){
   group('Short and long presses');
   for(const [k,name] of keys.entries())for(const [held,press] of ['short','long'].entries()){
-   const choices=[[255,'Factory Default'],...keyActions.map((text,v)=>[v,text]).filter(([v,text])=>text&&(held||v!==9))];
+   const choices=classicKeyChoices(held);
    select(name+' '+press+' press assignment',10+2*k+held,choices);
   }
   select('Long-press time',9,indexed(['500 ms','750 ms','1000 ms','1500 ms']));
