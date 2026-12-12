@@ -130,7 +130,7 @@ test('A browser Bluetooth error keeps its message and original cause',async t=>{
 
 test('A write needs an existing connection and never opens the Bluetooth chooser',async t=>{
  await withRadio(t,{skipConnect:true},async(radio,fake)=>{
-  await assert.rejects(writeUv32Bluetooth(radio,baseline,edited),/Use Connect in the sidebar/);
+  await assert.rejects(writeUv32Bluetooth(radio,baseline,edited),/Bluetooth disconnected/);
   assert.deepEqual(fake.events,[]);
  });
 });

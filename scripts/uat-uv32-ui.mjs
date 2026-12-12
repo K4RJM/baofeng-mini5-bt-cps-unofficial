@@ -201,7 +201,8 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
  const blockedBluetoothWrite=()=>{
   if(pending.length)return capacityMessage();
   if(!navigator.bluetooth||!window.isSecureContext)return 'Use a browser with Web Bluetooth.';
-  if(!hasWriteConnection())return 'Use Connect in the sidebar before writing to the UV-32.';
+  if(radio.connected&&!hasWriteConnection())return 'Disconnect the other radio first.';
+  if(!radio.connected&&profileDirty(classic))return 'Save Classic settings using the original connection first.';
   if(detachedProfile)return 'Read a Classic radio and reopen this workspace before writing.';
   if(!(channelOnly()||capture?.readout)||!editedImage)return 'Open a UV-32 file or read the radio before writing.';
   try{uv32BluetoothFieldChanges(originalImage(),editedImage,importedSettings,classicEdits.has(0x8062));}catch(error){return error.message;}
@@ -348,7 +349,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     classic=attachClassic({live:link.live,transact:fn=>fn(link.exchange)},version,values);if(radio.rx.length)radio.disconnect();
    }
    readBackup={image:editedImage.slice(),profile:classic?.values?.slice()};
-   firmwareNeedsRead=false;classicEdits.clear();workspace.reset();note(classic?.version?'UV-32 read complete · Ham-Rx Classic v'+classic.version:radio.connected?'UV-32 channel read complete.':'UV-32 channel read complete. Use Connect in the sidebar to reconnect.');
+   firmwareNeedsRead=false;classicEdits.clear();workspace.reset();note(classic?.version?'UV-32 read complete · Ham-Rx Classic v'+classic.version:radio.connected?'UV-32 channel read complete.':'UV-32 channel read complete. Bluetooth disconnected.');
   }catch(error){note(error.message);throw error;}
   finally{controller=null;refresh();}
  });
@@ -368,6 +369,13 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   bluetoothWrite.onclick=()=>run(async()=>{
    const blocked=blockedBluetoothWrite();
    if(blocked)throw Error(blocked);
+   if(!radio.connected){
+    await connect();
+    if(!radio.connected||!radio.device)throw Error('Bluetooth connection failed.');
+    writeDevice=radio.device;
+    if(!window.confirm('Write the current workspace to '+(radio.device.name||'the selected UV-32')+' over Bluetooth?'))return;
+   }
+   if(!hasWriteConnection())throw Error('Bluetooth connection changed. Select Write Bluetooth again.');
    const baseline=capture,staged=editedImage;let profileSaved=false;
    controller=new AbortController();
    note('Starting UV-32 Bluetooth channel write…');refresh();
@@ -384,7 +392,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     });
     const updated={...baseline,...uv32Preview(staged),wireHex:uv32ImageToHex(staged)};
     capture=channelOnly()||fileOnly?updated:openUv32Capture(updated);preview=capture;undo=[];
-    const connection=report.connected?'Bluetooth connected.':'Use Connect in the sidebar to reconnect.';
+    const connection=report.connected?'Bluetooth connected.':'Bluetooth disconnected.';
     note(`UV-32 Bluetooth write complete. All ${report.acknowledged} blocks acknowledged.${report.renamedBanks?' Bank names written.':''} ${connection}`);
     workspace.render();
    }catch(error){
@@ -465,7 +473,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   cableWrite.title=capacityMessage()||'Write the current image by cable.';
   view.disabled=busy||!preview;save.disabled=busy||!!pending.length||!editedImage||!capture?.readout||channelOnly()||datOnly;
   save.title=datOnly?'Open a complete UV-32 CHIRP image or read the radio before exporting a CHIRP image.':'Save a complete UV-32 CHIRP image';
-  save.textContent='↧ Export CHIRP .img';
+  save.textContent='Export CHIRP .img';
   cancel.hidden=!controller;cancel.disabled=!controller||controller.signal.aborted;
   if(uv){
    const extended=$('uv32ClassicExtended'),saveClassic=$('saveUv32Classic'),p=currentClassic();
@@ -480,7 +488,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
    if(!bluetooth&&!radio.connected)$('connection').textContent=navigator.serial&&window.isSecureContext?'USB programming cable':'Cable unavailable in this browser';
   }
   for(const [id,model] of family)model.sync(select.value===id,busy);
-  sidebar(select.value,busy,!!editedImage);
+  sidebar(select.value,busy);
  }};
 }
 
@@ -504,6 +512,13 @@ function installSidebar(d,gpsWarning){
   section.append(summary);
   for(const control of controls){
    const node=typeof control==='string'?byId(control):control;
+   if(node&&title==='File'){
+    const icon=node.textContent.trim().match(/^[↥↧↑↓＋+]/u)?.[0];
+    if(icon){
+     node.dataset.fileIcon=icon==='＋'?'+':icon;
+     node.textContent=node.textContent.trim().slice(1).trim();
+    }
+   }
    if(node)section.append(node);
   }
   files.before(section);
@@ -513,12 +528,12 @@ function installSidebar(d,gpsWarning){
  group('Workspace','tabs');
  const connection=group('Connection',d.querySelector('.header-connect'),gpsWarning);
  if(gpsWarning)gpsWarning.className='gps-reminder';
+ group('Read radio','readRadio','uatUv32Read',...family('Read'),'readMini5Cable','uatUv32CableRead',...family('CableRead'));
+ group('Write radio','writeRadio','uatUv32BluetoothWrite',...family('Write'),'writeMini5Cable','uatUv32CableWrite',...family('CableWrite'),'verify');
  group('File','open','uatUv32Import',...family('Open'),'appendChannels','uv32AppendFile',...family('Append'),
        'save','uv32SaveDat',...family('SaveDat'),'saveImg','uatUv32Save','rt950Img','channelCsv',...family('Csv'),
        'radioWorkspace',...family('Save'),
        'backup','uv32ReadBackup',...family('Backup'));
- group('Read radio','readRadio','uatUv32Read',...family('Read'),'readMini5Cable','uatUv32CableRead',...family('CableRead'));
- group('Write radio','writeRadio','uatUv32BluetoothWrite',...family('Write'),'writeMini5Cable','uatUv32CableWrite',...family('CableWrite'),'verify');
  const firmware=group('Firmware','uv32FirmwareMenu');
  const help=group('Help','help','whatsNew');
  byId('help').textContent='ⓘ  Radio & help';
@@ -538,13 +553,12 @@ function installSidebar(d,gpsWarning){
  }
  window.addEventListener('hamrx-cable-open',()=>{cable=true;showConnection();});
  window.addEventListener('hamrx-cable-close',()=>{cable=false;showConnection();});
- return (model,busy,hasImage)=>{
+ return (model,busy)=>{
   firmware.hidden=model!=='uv32';
   help.inert=busy;
   const online=byId('linkDot').classList.contains('online');
   showConnection();
-  // A loaded UV-32 file needs a connection without replacing its staged edits.
-  byId('connect').hidden=!online && !(model==='uv32'&&hasImage);
+  byId('connect').hidden=!online;
   byId('help').disabled=!model||busy;
 
  };
