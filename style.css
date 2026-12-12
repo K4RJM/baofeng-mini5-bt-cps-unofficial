@@ -397,7 +397,11 @@ aside.hamrx-sidebar{display:flex;flex-direction:column;gap:0;padding:0 10px 10px
 .hamrx-sidebar details .header-connect{display:block;margin:0}
 .hamrx-sidebar .header-connect .connection{display:flex;align-items:center;padding:3px 7px;gap:6px}
 .hamrx-sidebar .connection strong{font-size:13px;color:var(--muted)}
-.hamrx-sidebar .is-online .connection strong{color:light-dark(#006c45,#75e1b1)}
+.hamrx-sidebar #linkDot,.hamrx-sidebar #connectionHint[hidden]{display:none!important}
+.hamrx-sidebar .connection strong{color:light-dark(#68717d,#949ca7)}
+.hamrx-sidebar .is-online .connection strong{color:#42ff74;background:#10291c;padding:2px 6px;border-radius:4px}
+.hamrx-sidebar #connectionHint.bluetooth-method{color:light-dark(#005bcc,#59adff);font-weight:600}
+.hamrx-sidebar .is-online #connectionHint{display:block;margin-top:3px;padding-left:6px}
 .hamrx-sidebar #connectionHint{white-space:normal;font-size:12px}
 .hamrx-sidebar .bluetooth-status{width:18px}
 .hamrx-sidebar .gps-reminder{font-size:12px;line-height:1.35;margin:5px 8px;color:var(--warning-text)!important}

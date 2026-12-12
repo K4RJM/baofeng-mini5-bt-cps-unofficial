@@ -38,7 +38,7 @@ export async function readUv32Serial(port,{signal,progress=()=>{},timeoutMs=4000
  };
  const send=async bytes=>{check();await writer.write(bytes);check();};
  try{
-  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));
   reader=port.readable.getReader();writer=port.writable.getWriter();
   report.stage='identifying';await send(magic);
   const ack=await take(1);if(ack[0]!==6)throw Error('UV-32 cable identification not acknowledged');
@@ -61,7 +61,7 @@ export async function readUv32Serial(port,{signal,progress=()=>{},timeoutMs=4000
   // A failed or cancelled read never produces a partial image. The caller may
   // retain only validated blocks in a future diagnostic report.
   try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}
-  try{writer?.releaseLock();}catch{}try{await port.close();}catch(error){if(!readError)throw error;}
+  try{writer?.releaseLock();}catch{}try{try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}}catch(error){if(!readError)throw error;}
  }
 }
 
@@ -89,7 +89,7 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
  };
  const send=async b=>{check();trace('tx',b);await writer.write(b);check();};
  try{
-  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});opened=true;
+  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));opened=true;
   reader=port.readable.getReader();writer=port.writable.getWriter();
   report.stage='identifying';await send(magic);if((await exact(1))[0]!==6)throw Error('UV-32 cable identification not acknowledged');
   await send(Uint8Array.of(0x46));report.frequencyResponseHex=hex(await exact(16));
@@ -121,7 +121,7 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
   }
   report.completed=true;report.stage='complete';return report;
  }catch(error){report.error=error.message;error.uv32ReadReport=report;throw error;}
- finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{await port.close();}catch{}}
+ finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}}catch{}}
 }
 
 // CHIRP's UV-32 upload sends every 64-byte block in the four image regions.
@@ -136,7 +136,7 @@ export async function writeUv32SerialImage(port,baseline,editedImage,{signal,pro
  const exact=async count=>{const out=[];const end=Date.now()+timeoutMs;while(out.length<count){check();while(pending.length&&out.length<count)out.push(pending.shift());if(out.length===count)break;const remaining=end-Date.now();if(remaining<=0)throw Error(`Cable timeout: expected ${count} bytes, received ${out.length}`);let timer;try{const r=await Promise.race([reader.read(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(`Cable timeout: expected ${count} bytes, received ${out.length}`)),remaining);})]);if(r.done)throw Error('Cable disconnected during UV-32 write');trace('rx-chunk',r.value);pending.push(...r.value);}finally{clearTimeout(timer);}}const frame=Uint8Array.from(out);trace('rx-frame',frame,{expectedBytes:count});return frame;};
  const send=async bytes=>{check();trace('tx',bytes);await writer.write(bytes);check();};
  try{
-  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});opened=true;
+  await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));opened=true;
   reader=port.readable.getReader();writer=port.writable.getWriter();
   if(requireClassic&&!await identifyUv32Firmware(send,async()=> (await exact(1))[0]))throw Error('The selected cable did not identify a Classic radio.');
   await send(magic);if((await exact(1))[0]!==6)throw Error('UV-32 cable identification not acknowledged');
@@ -152,12 +152,12 @@ export async function writeUv32SerialImage(port,baseline,editedImage,{signal,pro
    offset+=64;report.completedBlocks++;progress('write',report.completedBlocks,526,address);
   }
  }catch(error){report.error=error.message;error.uv32WriteReport=report;throw error;}
- finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{await port.close();}catch{}}
+ finally{try{await reader?.cancel();}catch{}try{reader?.releaseLock();}catch{}try{writer?.releaseLock();}catch{}if(opened)try{try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}}catch{}}
  report.completed=true;report.stage='complete';return report;
 }
 
 export async function withClassicCable(port,action){
- await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+ await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));
  let reader,writer,pending=[],timer;
  try{
   reader=port.readable.getReader();writer=port.writable.getWriter();
@@ -174,6 +174,6 @@ export async function withClassicCable(port,action){
   const exchange=command=>classicLine(bytes=>writer.write(bytes),next,command);
   if(!hasClassicProfile(classicVersion(await exchange('?CLASSIC'))))throw Error('This cable did not identify Classic firmware with programmable settings.');
   return await action(exchange);
- }finally{try{await reader?.cancel();}finally{reader?.releaseLock();writer?.releaseLock();await port.close();}}
+ }finally{try{await reader?.cancel();}finally{reader?.releaseLock();writer?.releaseLock();try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}}}
 }
 

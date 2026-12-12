@@ -527,14 +527,25 @@ function installSidebar(d,gpsWarning){
  files.querySelector('.eyebrow').hidden=true;
  files.classList.add('radio-inputs');
  aside.classList.add('hamrx-sidebar');
+ let cable=false;
+ function showConnection(){
+  const method=cable?'Cable':byId('linkDot').classList.contains('online')?'Bluetooth':'';
+  connection.classList.toggle('is-online',!!method);
+  byId('connection').textContent=method?'Connected':'Not connected';
+  byId('connectionHint').textContent=method;
+  byId('connectionHint').classList.toggle('bluetooth-method',method==='Bluetooth');
+  byId('connectionHint').hidden=!method;
+ }
+ window.addEventListener('hamrx-cable-open',()=>{cable=true;showConnection();});
+ window.addEventListener('hamrx-cable-close',()=>{cable=false;showConnection();});
  return (model,busy,hasImage)=>{
   firmware.hidden=model!=='uv32';
   help.inert=busy;
   const online=byId('linkDot').classList.contains('online');
-  connection.classList.toggle('is-online',online);
+  showConnection();
   // A loaded UV-32 file needs a connection without replacing its staged edits.
   byId('connect').hidden=!online && !(model==='uv32'&&hasImage);
   byId('help').disabled=!model||busy;
-  byId('connectionHint').textContent=model?byId('connectionHint').textContent:'Choose a radio';
+
  };
 }

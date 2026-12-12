@@ -15,7 +15,7 @@ const MAGIC=new TextEncoder().encode('PROGRAMCOLORPROU');
 const INIT=Uint8Array.from('53454e4421050d010101041108050d0d01110f091209100400'.match(/../g),byte=>parseInt(byte,16));
 
 async function withMini5Port(port,operation,{timeoutMs=1000}={}){
- await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+ await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));
  let reader,writer;
  try{
   await port.setSignals({requestToSend:true,dataTerminalReady:true});
@@ -123,7 +123,7 @@ async function withMini5Port(port,operation,{timeoutMs=1000}={}){
  }finally{
   if(reader){try{await reader.cancel();}catch{}reader.releaseLock();}
   writer?.releaseLock();
-  await port.close();
+  try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}
  }
 }
 

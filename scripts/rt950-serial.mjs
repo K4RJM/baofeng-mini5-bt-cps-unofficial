@@ -7,7 +7,7 @@ async function timed(promise,ms,message){
 }
 
 export async function withRt950Serial(port,operation){
- await port.open({baudRate:115200,dataBits:8,parity:'none',stopBits:1,flowControl:'none'});
+ await port.open({baudRate:115200,dataBits:8,parity:'none',stopBits:1,flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));
  let reader,writer,failed=false;
  try{
   await port.setSignals({dataTerminalReady:false,requestToSend:false});
@@ -38,6 +38,6 @@ export async function withRt950Serial(port,operation){
   // A port unplug can reject cleanup as well. Keep the original transfer error.
   if(reader){try{await reader.cancel();}catch{}finally{reader.releaseLock();}}
   if(writer){try{if(failed)await writer.abort();}catch{}finally{writer.releaseLock();}}
-  try{await port.close();}catch(error){if(!failed)throw error;}
+  try{try{await port.close();}finally{globalThis.dispatchEvent?.(new Event('hamrx-cable-close'));}}catch(error){if(!failed)throw error;}
  }
 }
