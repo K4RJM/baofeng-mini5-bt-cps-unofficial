@@ -119,7 +119,7 @@ function importedRecord(channel){
  });
  return record;
 }
-function pendingEntry(record){
+export function pendingEntry(record){
  const pair=new Uint8Array(64).fill(255);pair.set(record);
  const row=decodeUv32Channels(uv32WireDecode(pair)).channels[0];
  return {...listEntry(row,record),row};

@@ -3,6 +3,7 @@ import {blankImage, channel, fullChannel, channelMenus, editRecord, exportZoneCs
 import {rt950Models} from './rt950-models.mjs';
 import {withRt950Serial} from './rt950-serial.mjs';
 import {importChannels} from './rt950-import.mjs';
+import {chooseCsvScope} from './file-tools.mjs';
 import {openNative,saveNative} from './rt950-native.mjs';
 import {renderSection,toneSelect} from './rt950-forms.mjs';
 import {validateSettings} from './rt950-sections.mjs';
@@ -68,17 +69,22 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
  function chooseFile(append){appendSelected=append;input.accept=append?'.csv,.tsv,.hmk,.rdt,.img,.dat':'.dat,.json,.csv,.tsv,.hmk,.rdt,.img';input.click();}
  const open=sidebar('rt950Open','↥ Import file',()=>chooseFile(false));
  const append=sidebar('rt950Append','＋ Append channels',()=>chooseFile(true));
- const dat=sidebar('rt950SaveDat',profile.id==='rt950pro'?'↧ Save CPS .dat':'↧ Save Radtel .dat',()=>run(async()=>{
+ const dat=sidebar('rt950SaveDat','↧ Save CPS .dat',()=>run(async()=>{
   if(draft.overflow?.length)throw Error(capacityMessage());
   fileTools.saveDatCopy(saveNative(draft,layout,nativeTemplate),profile.short);
   note('Saved Radtel CPS DAT.'+(layout==='960'?' CPS 1.3.3 displays the 960 channel slots in its 10-zone layout.':''));
  }));
- const save=sidebar('rt950Save','↧ Save workspace',()=>download(draft,profile.id+'-edited.json'));
+ const save=sidebar('rt950Save','↧ Save Ham-Rx workspace',()=>download(draft,fileTools.radioFilename(profile.short,'json')));
+ const csv=sidebar('rt950Csv','↧ Export channels .csv',()=>chooseCsvScope('Zone',LAYOUTS[layout].zones,zone,exportCsv));
+ function exportCsv(number){
+  const name=fileTools.radioFilename(profile.short,'csv',number?'Zone'+number:'');
+  fileTools.save(exportZoneCsv(draft,layout,number||null),name,'text/csv');
+ }
  const read=sidebar('rt950Read','↓ Read Bluetooth',()=>run(readRadio));
  const cableRead=sidebar('rt950CableRead','↓ Read Cable',()=>run(()=>viaCable(readRadio)));
  const write=sidebar('rt950Write','↑ Write Bluetooth',()=>run(writeRadio));
  const cableWrite=sidebar('rt950CableWrite','↑ Write Cable',()=>run(()=>viaCable(writeRadio)));
- const backup=sidebar('rt950Backup','↧ Save read backup',()=>download(original,profile.id+'-radio-backup.json'));
+ const backup=sidebar('rt950Backup','↧ Save original read backup',()=>download(original,fileTools.radioFilename(profile.short,'json','backup')));
  let layout='990',zone=1,screen='Channels',search='',showEmpty=false,link=null,active=false;
  let base=emptyImage,draft=base,original=null,history=[],restoreFile=false,hasChannelImage=false,nativeTemplate=null;
  const capacityMessage=()=>draft.overflow?.length+' channels over capacity. Place or remove them before writing or saving a CPS DAT.';
@@ -432,7 +438,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
    name.onkeydown=e=>{if(e.key==='Enter')rename();};foot.append(field('Zone name',name),button('Rename',rename));
   }
   const scope=allChannels?'all zones':'zone '+zone;
-  foot.append(button('Export CHIRP CSV',()=>fileTools.save(exportZoneCsv(draft,layout,allChannels?null:zone),allChannels?profile.id+'_all_channels.csv':'Zone'+String(zone).padStart(2,'0')+'_'+(zoneName(draft,layout,zone)||'Channels')+'.csv','text/csv')),
+  foot.append(button('Export CHIRP CSV',()=>exportCsv(allChannels?0:zone)),
    button(allChannels?'Clear list':'Clear zone',()=>{
     if(!confirm('Clear all channels in '+scope+' from the workspace?'))return;
     const next={...draft,ch:draft.ch.slice()};
@@ -477,7 +483,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   connect:()=>run(connect),
   help(){screen='Radio & help';render();},
   sync(selected,busy){
-   for(const b of [open,append,dat,save,read,cableRead,write,cableWrite,backup]){b.hidden=!selected;b.disabled=busy;}
+   for(const b of [open,append,dat,save,csv,read,cableRead,write,cableWrite,backup]){b.hidden=!selected;b.disabled=busy;}
    if(!selected)return;
    cableRead.hidden=cableWrite.hidden=!profile.cable;
    const connected=!!link?.device?.gatt.connected;

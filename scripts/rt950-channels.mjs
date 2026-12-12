@@ -1,3 +1,4 @@
+import {chirpCsv} from './file-tools.mjs';
 import {rt950Models} from './rt950-models.mjs';
 import {CH_LEN, EMPTY_REC, LAYOUTS, REC, ZN_LEN, backupJSON, buildRecord, decFreq, encFreq, encName, eq, hex, parseCSV, zoneFromFilename, sections, segmentKey, tone, toneBytes} from './rt950-core.mjs';
 import {overlaySettings} from './rt950-sections.mjs';
@@ -91,27 +92,8 @@ export function zoneName(image,layout,zone){
 export function exportZoneCsv(image,layout,zone){
  const {zones,per}=layoutFor(layout);
  if(zone!==null&&(!Number.isInteger(zone)||zone<1||zone>zones))throw Error('Choose a valid zone.');
- const rows=[['Location','Name','Frequency','Duplex','Offset','Tone','rToneFreq','cToneFreq','DtcsCode','DtcsPolarity','RxDtcsCode','CrossMode','Mode','Skip','Power']];
- const kind=t=>t==='Off'?'':t.startsWith('D')?'DTCS':'Tone';
  const start=zone===null?0:(zone-1)*per,count=zone===null?zones*per:per;
- for(let n=0;n<count;n++){
-  const c=channel(record(image,layout,start+n));
-  if(!c.rx)continue;
-  const rx=kind(c.rxTone),tx=kind(c.txTone);
-  let mode='';
-  if(tx||rx){
-   if(tx==='Tone'&&!rx)mode='Tone';
-   else if(tx==='Tone'&&rx==='Tone'&&c.txTone===c.rxTone)mode='TSQL';
-   else if(tx==='DTCS'&&rx==='DTCS'&&c.txTone.slice(1,4)===c.rxTone.slice(1,4))mode='DTCS';
-   else mode='Cross';
-  }
-  const duplex=!c.tx?'off':c.tx===c.rx?'':'split';
-  rows.push([n+1,c.name,c.rx,duplex,duplex==='split'?c.tx:'0',mode,tx==='Tone'?c.txTone:'88.5',rx==='Tone'?c.rxTone:'88.5',
-   tx==='DTCS'?c.txTone.slice(1,4):'023',(c.txTone.endsWith('I')?'R':'N')+(c.rxTone.endsWith('I')?'R':'N'),
-   rx==='DTCS'?c.rxTone.slice(1,4):'023',tx+'->'+rx,c.mode,c.scan?'':'S',c.power]);
- }
- const escape=v=>'"'+String(v).replaceAll('"','""')+'"';
- return rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
+ return chirpCsv(Array.from({length:count},(_,n)=>channel(record(image,layout,start+n))));
 }
 export function renameZone(image,layout,zone,name){
  const {zones,zoneNames}=layoutFor(layout);

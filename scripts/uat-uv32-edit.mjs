@@ -24,6 +24,7 @@ function decodeImageHex(hex,size){
 }
 export const uv32ImageFromHex=hex=>decodeImageHex(hex,UV32_IMAGE_BYTES);
 export function uv32WorkspaceImage(source){
+ if(source?.kind==='uv32-bluetooth-file')return decodeImageHex(source.wireHex+'00'.repeat(0x8000-UV32_CHANNEL_BYTES)+source.settingsHex,UV32_BLUETOOTH_IMAGE_BYTES);
  if(source?.kind==='uv32-channel-file')return decodeImageHex(source.wireHex,UV32_CHANNEL_BYTES);
  if(source?.kind==='uv32-channel-read-v1')return uv32ChannelCaptureImage(source);
  return uv32ImageFromHex(source?.wireHex);
