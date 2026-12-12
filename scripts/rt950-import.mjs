@@ -1,3 +1,4 @@
+import {openRtImage,possibleRtImage} from './rt950-chirp.mjs';
 import {LAYOUTS,EMPTY_REC,hex,toHex,zoneFromFilename} from './rt950-core.mjs';
 import {fullChannel,editRecord,record,renameZone,zoneName} from './rt950-channels.mjs';
 import {readUv32ChirpImage,uv32ChannelList,planBankedImport} from './uv32-files.mjs';
@@ -61,7 +62,11 @@ export function importChannels({files,layout,zone,image,fileTools,apply,replacin
     if(/\.dat$/i.test(file.name)&&new TextDecoder().decode(bytes.subarray(0,130)).includes('BF-UVs CPS,')){
      const doc=readUv32Dat(bytes);channels=uv32ChannelList(datChannelsForUv32(doc));format='Baofeng UV-32 CPS DAT';
     }else if(/\.img$/i.test(file.name)){
-     try{channels=uv32ChannelList(readUv32ChirpImage(bytes));format='Baofeng UV-32 CHIRP image';}catch{/* Check the MINI-5 image identity below. */}
+     if(modelName==='RT-950 Pro'&&possibleRtImage(bytes.length)){
+      const source=openRtImage(bytes).image;
+      channels=Array.from({length:990},(_,i)=>commonChannel(record(source,'990',i)));
+      format='Radtel RT-950 Pro CHIRP image';
+     }else try{channels=uv32ChannelList(readUv32ChirpImage(bytes));format='Baofeng UV-32 CHIRP image';}catch{/* Check the MINI-5 image identity below. */}
     }
     if(!channels){channels=(await fileTools.readMiniFile(file)).channelList[0].slice(0,999);format='Baofeng MINI-5 '+(/\.img$/i.test(file.name)?'image':'CPS DAT');}
     channels=channels.flatMap((c,i)=>{

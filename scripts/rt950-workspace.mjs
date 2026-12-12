@@ -2,6 +2,7 @@ import {BLOCK, EMPTY_REC, LAYOUTS, LOW_LIMIT, REC, ZN_ADDR, blockBefore, section
 import {blankImage, channel, fullChannel, channelMenus, editRecord, exportZoneCsv, openBackup, overlayChanges, powers, record, renameZone, saveBackup, zoneName} from './rt950-channels.mjs';
 import {rt950Models} from './rt950-models.mjs';
 import {withRt950Serial} from './rt950-serial.mjs';
+import {openRtImage,possibleRtImage,saveRtImage} from './rt950-chirp.mjs';
 import {importChannels} from './rt950-import.mjs';
 import {chooseCsvScope} from './file-tools.mjs';
 import {openNative,saveNative} from './rt950-native.mjs';
@@ -74,6 +75,26 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   fileTools.saveDatCopy(saveNative(draft,layout,nativeTemplate),profile.short);
   note('Saved Radtel CPS DAT.'+(layout==='960'?' CPS 1.3.3 displays the 960 channel slots in its 10-zone layout.':''));
  }));
+ let chirpTemplate=null;
+ const rt=profile.id==='rt950pro';
+ const picker=el('input');picker.type='file';picker.accept='.img';
+ function exportImg(bytes){
+  const out=saveRtImage(draft,layout,bytes);
+  fileTools.save(out,fileTools.radioFilename(profile.short,'img'));
+  note('RT-950 Pro CHIRP image saved. Unavailable fields retained from the source image.');
+ }
+ picker.onchange=()=>{
+  const file=picker.files[0];picker.value='';
+  if(file&&active)run(async()=>{
+   if(!possibleRtImage(file.size))throw Error('Select an RT-950 Pro CHIRP image.');
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   if(active)exportImg(bytes);
+  });
+ };
+ const img=sidebar('rt950Img','↧ Export CHIRP .img',()=>{
+  if(chirpTemplate)return run(async()=>exportImg(chirpTemplate));
+  if(confirm('Select a CHIRP image from this same RT-950 Pro to preserve data Ham-Rx cannot read. The workspace replaces its channels and available settings. A new file will download.'))picker.click();
+ });
  const save=sidebar('rt950Save','↧ Save Ham-Rx workspace',()=>download(draft,fileTools.radioFilename(profile.short,'json')));
  const csv=sidebar('rt950Csv','↧ Export channels .csv',()=>chooseCsvScope('Zone',LAYOUTS[layout].zones,zone,exportCsv));
  function exportCsv(number){
@@ -146,7 +167,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   const next=merge?overlayChanges(fresh,prior,draft,layout):fresh;
   if(merge&&draft.overflow?.length)next.overflow=draft.overflow;
   if(merge&&draft.factoryDat)next.factoryDat=true;
-  if(!merge)nativeTemplate=null;
+  chirpTemplate=null;if(!merge)nativeTemplate=null;
   base=fresh;original=fresh;hasChannelImage=true;draft=next;history=[];restoreFile=false;
   if(port)radios.delete(port);
   else radios.set(key,{baseline:fresh,complete:true});
@@ -197,7 +218,11 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   const replacing=!appendSelected,files=Array.from(input.files??[]),file=files[0];input.value='';if(!file)return;
   run(async()=>{
    let saved;
-   if(replacing&&files.length===1&&/\.json$/i.test(file.name)){
+   if(rt&&replacing&&files.length===1&&/\.img$/i.test(file.name)&&possibleRtImage(file.size)){
+    if(layout!=='990')throw Error('RT-950 Pro CHIRP requires the 990-channel layout.');
+    saved=openRtImage(new Uint8Array(await file.arrayBuffer()));
+    if(!active)return;
+   }else if(replacing&&files.length===1&&/\.json$/i.test(file.name)){
     if(file.size>4*1024*1024)throw Error('Select a workspace smaller than 4 MB.');
     saved=openBackup(await file.text(),layout,profile);
    }else if(files.length===1&&/\.dat$/i.test(file.name)&&new TextDecoder().decode(await file.slice(0,140).arrayBuffer()).includes('BT-RT950PRO_CPS,')){
@@ -214,7 +239,7 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
    }
    const state=radioState(),radioBase=state?.complete?state.baseline:null;
    if(link?.device?.gatt.connected&&radioBase&&saved.layout!==layout)throw Error('The backup uses a different firmware layout from this radio workspace.');
-   if(!confirm('Open this '+(saved.native?'Radtel CPS DAT':'backup')+' and replace the channels and settings it contains?'))return;
+   if(!confirm('Open this '+(saved.template?'RT-950 Pro CHIRP image':saved.native?'Radtel CPS DAT':'backup')+' and replace the channels and settings it contains?'))return;
    if(saved.layout!==layout){radios.clear();original=null;}
    else for(const [key,known] of radios)if(!known.complete)radios.delete(key);
    if(!radioBase||saved.layout!==layout){layout=saved.layout;base=saved.image;draft=base;}
@@ -226,9 +251,9 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
     if(saved.image.factoryDat)draft.factoryDat=true;
     if(saved.image.overflow?.length)draft.overflow=saved.image.overflow;
    }
-   nativeTemplate=saved.native??null;
+   chirpTemplate=saved.template??null;nativeTemplate=saved.native??null;
    history=[];hasChannelImage=!!radioBase||!saved.channelListOnly;restoreFile=true;
-   zone=1;search='';screen='Channels';render();note(saved.native?'Radtel CPS DAT opened. Channels and settings are ready.':'Backup opened. Review the workspace before writing.');
+   zone=1;search='';screen='Channels';render();note(saved.template?'CHIRP image opened. Review channels and settings before writing.':saved.native?'Radtel CPS DAT opened. Channels and settings are ready.':'Backup opened. Review the workspace before writing.');
   });
  };
  function channelValues(slot){
@@ -472,9 +497,9 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
     holder.hidden=false;holder.querySelector('svg')?.remove();holder.classList.remove('rt950-brand-image');
    }
    active=selected;if(!active)return;
-   holder.hidden=profile.id!=='rt950pro';
+   holder.hidden=false;
    if(!holder.hidden&&!holder.querySelector('svg')){
-    const photo=rt950Photo(image.ownerDocument,'rt950-picker-housing');
+    const photo=rt950Photo(image.ownerDocument,'rt950-picker-housing',profile.id==='bj9000');
     photo.setAttribute('aria-hidden','true');holder.append(photo);
    }
    holder.classList.remove('uv32-brand-image');holder.classList.add('rt950-brand-image');
@@ -484,6 +509,9 @@ export function createRt950Workspace({run,refresh,message,fileTools,profile=rt95
   help(){screen='Radio & help';render();},
   sync(selected,busy){
    for(const b of [open,append,dat,save,csv,read,cableRead,write,cableWrite,backup]){b.hidden=!selected;b.disabled=busy;}
+   img.hidden=!selected||!rt;
+   img.disabled=busy||layout!=='990'||!!draft.overflow?.length||!hasWorkspace();
+   img.title=layout==='990'?'Use a CHIRP image from the same radio as a template.':'Requires 10 zones of 99 channels.';
    if(!selected)return;
    cableRead.hidden=cableWrite.hidden=!profile.cable;
    const connected=!!link?.device?.gatt.connected;

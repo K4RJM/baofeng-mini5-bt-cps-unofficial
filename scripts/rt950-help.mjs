@@ -11,12 +11,18 @@ function svgNode(d,tag,attrs){
  return node;
 }
 
-export function rt950Photo(d,clipId){
+export function rt950Photo(d,clipId,bj=false){
  const svg=(tag,attrs)=>svgNode(d,tag,attrs);
  const frame=svg('svg',{viewBox:'94 -2 520 1266',width:'100%',height:'100%',overflow:'hidden'});
  // Trace only the housing in the product photograph. Keep the white lettering,
  // display and button artwork intact in both the full and keypad views.
  const defs=svg('defs',{}),outline=svg('clipPath',{id:clipId});
+ if(bj){
+  outline.append(svg('path',{d:'M327 72H358V113L363 120V141L368 150H378L395 161V193L389 196V206L379 221L377 228H381L383 231V375L378 380H375V562Q375 578 359 578H230Q213 578 213 562V456L208 454V383L203 374L206 353V250L203 228L210 220L199 205V195L193 191V161L205 153L207 134L218 135L222 105L246 101L263 104L266 142L262 150H274V85L293 81L312 85L314 141L310 150H326L321 142V121L327 113Z'}));
+  const group=svg('g',{transform:'translate(94 -2) scale(2.49) translate(-190 -74)'});
+  defs.append(outline);group.append(svg('image',{href:'assets/bj9000.jpg',width:600,height:600,'clip-path':'url(#'+clipId+')'}));
+  frame.append(defs,group);return frame;
+ }
  outline.append(svg('path',{d:[
   'M433 0 H518 V17 L520 19 V24 L518 26 V89 L531 106 V131 L528 134 L531 137 V162 L536 164 L541 182 H561 Q579 187 609 209 V284 L599 295 L593 297',
   'V319 Q593 324 587 331 Q572 345 563 376 H571 Q578 382 578 391 V749 L569 760 L560 762',
@@ -50,11 +56,11 @@ export function renderRt950Help(target,image,profile=rt950Models.rt950pro){
  const tutorial=el('section',null,'help-tutorial-host radio-tutorial-card');
  const head=el('div',null,'uv32-tutorial-head');
  const zoom=el('button','Zoom into keypad','uv32-keypad-zoom');zoom.type='button';zoom.setAttribute('aria-pressed','false');
- head.append(el('h3',profile.id==='bj9000'?'Button guide · Radtel reference photo':'Radio button tutorials'),el('p','Hover, focus or tap a control for instructions.','muted'),zoom);
+ head.append(el('h3','Radio button tutorials'),el('p','Hover, focus or tap a control for instructions.','muted'),zoom);
  const layout=el('div',null,'radio-tutorial-layout'),drawing=el('div',null,'radio-drawing');
  const fullView=[-105,0,725,1268],keypadView=[195,765,320,405];
- const photo=svg('svg',{role:'group','aria-label':'Radtel RT-950 Pro controls'});
- const frame=rt950Photo(d,'rt950-help-housing');photo.append(frame);
+ const photo=svg('svg',{role:'group','aria-label':profile.name+' controls'});
+ const frame=rt950Photo(d,'rt950-help-housing',profile.id==='bj9000');photo.append(frame);
  function setView(bounds){
   const view=bounds.join(' ');photo.setAttribute('viewBox',view);frame.setAttribute('viewBox',view);
   for(const [i,attr] of ['x','y','width','height'].entries())frame.setAttribute(attr,bounds[i]);
@@ -118,7 +124,7 @@ export function renderRt950Help(target,image,profile=rt950Models.rt950pro){
  const reference=el('div',null,'help-reference');
  const docs=el('section',null,'card');
  docs.append(el('h3','RT-950 Pro manual'),link('Open the Radtel user manual ↗',manual),el('p','Side-key and numeric long-press assignments shown here come from Optional Features in your workspace.','muted'),link('Radtel product and control photo ↗',product));
- if(profile.id==='bj9000')docs.prepend(el('h3','Bajeton BJ-9000'),el('p','The guide uses the RT-950 Pro as a reference. The BJ-9000 shares its Bluetooth programming protocol and can identify itself as RT-950.'));
+ if(profile.id==='bj9000')docs.prepend(el('h3','Bajeton BJ-9000'),el('p','The BJ-9000 shares its Bluetooth programming protocol and can identify itself as RT-950.'));
  const programming=el('section',null,'card');
  programming.append(el('h3','Radio programming'),
   el('p','Choose the layout under Channels that matches Menu › About on the radio. Firmware 0.24 and later uses 10 zones of 99 channels. Earlier firmware uses 15 zones of 64 channels.'),

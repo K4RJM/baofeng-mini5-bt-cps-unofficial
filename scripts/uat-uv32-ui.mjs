@@ -514,7 +514,7 @@ function installSidebar(d,gpsWarning){
  const connection=group('Connection',d.querySelector('.header-connect'),gpsWarning);
  if(gpsWarning)gpsWarning.className='gps-reminder';
  group('File','open','uatUv32Import',...family('Open'),'appendChannels','uv32AppendFile',...family('Append'),
-       'save','uv32SaveDat',...family('SaveDat'),'saveImg','uatUv32Save','channelCsv',...family('Csv'),
+       'save','uv32SaveDat',...family('SaveDat'),'saveImg','uatUv32Save','rt950Img','channelCsv',...family('Csv'),
        'radioWorkspace',...family('Save'),
        'backup','uv32ReadBackup',...family('Backup'));
  group('Read radio','readRadio','uatUv32Read',...family('Read'),'readMini5Cable','uatUv32CableRead',...family('CableRead'));
