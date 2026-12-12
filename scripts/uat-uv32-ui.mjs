@@ -194,7 +194,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
  const gpsWarning=bluetooth&&d.createElement('p');
  if(gpsWarning){
   gpsWarning.style.color='light-dark(#d00000, #ff4545)';
-  gpsWarning.textContent='Turn GPS off on the UV-32 before reading or writing over Bluetooth.';
+  gpsWarning.textContent='Stock: Turn GPS off before using Bluetooth.';
   gpsWarning.hidden=true;
   read.insertAdjacentElement('beforebegin',gpsWarning);
  }
