@@ -361,6 +361,10 @@ dialog#radioBookmarkDialog{width:min(27rem,94vw);padding:18px}
 #uv32FirmwareDialog iframe{display:block;width:100%;height:min(65dvh,42rem);border:1px solid var(--border);border-radius:7px}
 #uv32FirmwareDialog li{margin:.4em 0}
 #uv32FirmwareDialog .dialog-actions{flex-wrap:wrap}
+#uv32FirmwareWarning{padding:.85rem 1rem;border:1px solid var(--border);border-left:4px solid #df8e22;border-radius:6px}
+#uv32FirmwareWarning p{margin:.5rem 0}
+#uv32FirmwareWarning label{display:flex;align-items:flex-start;gap:.55rem;font-weight:600;cursor:pointer}
+#uv32FirmwareConsent{flex:none;width:1.15rem;height:1.15rem;margin:.12em 0 0}
 @media(max-width:1199px){
  .workspace-head:has(#uv32FirmwareUpdate:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}
  #uv32FirmwareUpdate{grid-column:1/-1;grid-row:3;justify-self:start}

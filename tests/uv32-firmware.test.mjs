@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {firmwareChanges,latestVersion} from '../scripts/uv32-firmware.mjs';
+import {firmwareChanges,installFirmwareUpdates,latestVersion} from '../scripts/uv32-firmware.mjs';
 
 test('offer only changes newer than the identified Classic version',()=>{
   for(const value of [null,undefined,'','stock','1.1.x','1.1.4','1.1.10','2.0']){
@@ -16,4 +16,50 @@ test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),'d0c8145bcb41813da1e875691924d1b6cd538fbd9c05304186677d293a5995b2');
+});
+
+test('UV-32 offers a confirmed install only after a real unidentified read, without changing Classic updates',t=>{
+  for(const [key,value] of Object.entries({navigator:{serial:{}},window:{isSecureContext:true,addEventListener(){},removeEventListener(){}}})){
+    const prior=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>prior?Object.defineProperty(globalThis,key,prior):delete globalThis[key]);
+  }
+  const nodes=new Map();
+  const node=()=>({addEventListener(){},showModal(){},close(){},append(child){this.child=child;},replaceChildren(){this.child=null;}});
+  const byId=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
+  let read=false,version=null,released=0,originals=0,copies=0;
+  const menu=node(),banner=byId('uv32FirmwareUpdate'),start=byId('uv32FirmwareInstall');
+  const consent=byId('uv32FirmwareConsent'),warning=byId('uv32FirmwareWarning'),loader=byId('uv32FirmwareLoader');
+  const fw=installFirmwareUpdates({
+    document:{getElementById:byId,createElement:node},menu,hasRead:()=>read,getVersion:()=>version,
+    original:{click:()=>originals++},backup:{click:()=>copies++},releaseBluetooth:()=>released++,
+    afterWrite(){assert.fail('Opening the installer did not flash a radio');}
+  });
+  fw.sync(true,false);assert.ok(banner.hidden);
+  menu.onclick();assert.ok(!warning.hidden&&start.disabled&&byId('uv32FirmwareOriginal').hidden);
+  byId('uv32FirmwareClose').onclick();
+  read=true;fw.sync(true,false);
+  assert.equal(banner.textContent,'Install Ham-Rx Classic');assert.ok(!banner.hidden&&!loader.child);
+  banner.onclick();start.onclick();
+  assert.ok(!warning.hidden&&start.disabled&&!loader.child);assert.equal(released,0);
+  assert.ok(!byId('uv32FirmwareOriginal').hidden);
+  byId('uv32FirmwareOriginal').onclick();byId('uv32FirmwareBackup').onclick();
+  assert.deepEqual([originals,copies,released],[1,1,0]);
+  consent.checked=true;consent.onchange();assert.ok(!start.disabled);
+  byId('uv32FirmwareClose').onclick();banner.onclick();
+  assert.ok(!consent.checked&&start.disabled);
+  consent.checked=true;consent.onchange();start.onclick();
+  assert.equal(released,1);assert.equal(loader.child.src,'assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html');
+  assert.match(byId('uv32FirmwareMessage').textContent,/factory firmware/);
+  byId('uv32FirmwareClose').onclick();
+  fw.sync(false,false);assert.ok(banner.hidden&&menu.hidden);
+  fw.sync(true,true);assert.ok(banner.disabled&&menu.disabled);
+  version='1.1.3';fw.sync(true,false);assert.ok(!banner.hidden);
+  assert.equal(banner.textContent,'Firmware update available');
+  banner.onclick();assert.ok(warning.hidden&&!start.disabled);
+  byId('uv32FirmwareClose').onclick();
+  for(version of [latestVersion,'1.1.11']){fw.sync(true,false);assert.ok(banner.hidden);}
+  version=null;read=false;fw.sync(true,false);assert.ok(banner.hidden);
+  delete navigator.serial;
+  menu.onclick();assert.ok(consent.disabled&&start.disabled);
 });

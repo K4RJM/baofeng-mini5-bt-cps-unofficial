@@ -24,11 +24,12 @@ export function firmwareChanges(version){
   });
 }
 
-export function installFirmwareUpdates({document:d,menu,backup,getVersion,releaseBluetooth,afterWrite}){
+export function installFirmwareUpdates({document:d,menu,backup,original,getVersion,hasRead,releaseBluetooth,afterWrite}){
   const $=id=>d.getElementById(id);
   const banner=$('uv32FirmwareUpdate'),dialog=$('uv32FirmwareDialog');
   const start=$('uv32FirmwareInstall'),close=$('uv32FirmwareClose');
   const review=$('uv32FirmwareReview'),loader=$('uv32FirmwareLoader'),message=$('uv32FirmwareMessage');
+  const warning=$('uv32FirmwareWarning'),consent=$('uv32FirmwareConsent'),saveOriginal=$('uv32FirmwareOriginal');
   let frame=null;
   const api=()=>frame?.contentWindow?.HamRxClassicFlash;
   function preventUnload(event){
@@ -37,8 +38,8 @@ export function installFirmwareUpdates({document:d,menu,backup,getVersion,releas
   function openReview(){
     const version=getVersion(),changes=firmwareChanges(version);
     const manual=!versionParts(version);
-    $('uv32FirmwareTitle').textContent=changes.length?'Firmware update available':'UV-32 firmware';
-    $('uv32FirmwareVersions').textContent=(manual?'Installed firmware unidentified':'Installed: Classic v'+version)+' · Available: Classic v'+latestVersion;
+    $('uv32FirmwareTitle').textContent=manual?'Install Ham-Rx Classic':changes.length?'Firmware update available':'UV-32 firmware';
+    $('uv32FirmwareVersions').textContent=(manual?'Firmware unidentified':'Installed Classic v'+version)+' · Classic v'+latestVersion+' available';
     $('uv32ChangesTitle').hidden=!manual&&!changes.length;
     $('uv32ChangesTitle').textContent=manual?'Classic release highlights':'Changes since v'+version;
     $('uv32Changes').replaceChildren(...(manual?releases:changes).map(([v,text])=>{
@@ -46,21 +47,28 @@ export function installFirmwareUpdates({document:d,menu,backup,getVersion,releas
     }));
     const supported=!!navigator.serial&&window.isSecureContext;
     const canInstall=manual||changes.length>0;
-    start.hidden=!canInstall;start.disabled=!supported;
+    warning.hidden=!manual;
+    consent.checked=false;consent.disabled=!supported;
+    const updateStart=()=>{start.disabled=!supported||!canInstall||(manual&&!consent.checked);};
+    consent.onchange=updateStart;updateStart();
+    start.hidden=!canInstall;
     start.textContent=(manual?'Install Classic v':'Update to v')+latestVersion;
     $('uv32FirmwareHint').textContent=!canInstall?'Your reported version is current or newer.':
-      (manual?'Installing Classic replaces the firmware on the UV-32 you select. ':'')+
-      (supported?'Save a DAT backup and connect your UV-32 programming cable.':'For USB installation, open Ham-Rx in desktop Chrome or Edge with Web Serial support.');
+      (supported?'Back up your settings first. Installation requires a UV-32 USB programming cable.':'For USB installation, open Ham-Rx in desktop Chrome or Edge with Web Serial support.');
     $('uv32FirmwareBackup').disabled=backup.disabled;
+    saveOriginal.hidden=original.disabled||!hasRead();
+    saveOriginal.disabled=saveOriginal.hidden;
     review.hidden=false;message.textContent='';close.textContent='Back to programmer';dialog.showModal();
   }
   menu.onclick=banner.onclick=openReview;
   $('uv32FirmwareBackup').onclick=()=>backup.click();
+  saveOriginal.onclick=()=>original.click();
   start.onclick=()=>{
-    if(start.disabled||frame)return;
+    if(start.disabled||start.hidden||frame||(!warning.hidden&&!consent.checked))return;
     releaseBluetooth();
     review.hidden=true;$('uv32FirmwareTitle').textContent='Install Classic v'+latestVersion;
-    message.textContent='Select Flash Ham-Rx Classic in the installer and choose the UV-32 programming cable.';
+    message.textContent=(warning.hidden?'':'You can’t restore the original Baofeng factory firmware. ')+
+      'Select Flash Ham-Rx Classic in the installer and choose the UV-32 programming cable.';
     frame=d.createElement('iframe');frame.title='Ham-Rx Classic USB firmware installer';
     frame.allow='serial';frame.src=installer;
     frame.onload=()=>{if(!api())message.textContent='Installer unavailable. Close this window and reload the programmer before trying again.';};
@@ -80,6 +88,10 @@ export function installFirmwareUpdates({document:d,menu,backup,getVersion,releas
   dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   return {sync(isUv32,busy){
     menu.hidden=!isUv32;menu.disabled=busy;
-    banner.hidden=!isUv32||firmwareChanges(getVersion()).length===0;banner.disabled=busy;
+    const version=getVersion();
+    const offer=isUv32&&hasRead()&&version==null;
+    const label=offer?'Install Ham-Rx Classic':'Firmware update available';
+    if(banner.textContent!==label)banner.textContent=label;
+    banner.hidden=!isUv32||(!offer&&!firmwareChanges(version).length);banner.disabled=busy;
   }};
 }

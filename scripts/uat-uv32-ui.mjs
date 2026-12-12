@@ -184,9 +184,12 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   note(detachedProfile?'Classic settings retained offline. Read a Classic radio and reopen this workspace to stage them.':'UV-32 workspace opened. Review before writing.');
  }
  const firmwareButton=addFileButton('uv32FirmwareMenu','UV-32 firmware',view);
+ const backupFile=addFileButton('uv32ReadBackup','↧ Save read backup',view);
  let firmwareNeedsRead=false;
  const firmware=installFirmwareUpdates({
-  document:d,menu:firmwareButton,backup:saveDat,getVersion:()=>currentClassic()?.version,
+  document:d,menu:firmwareButton,backup:saveDat,original:backupFile,getVersion:()=>currentClassic()?.version,
+  // A file, lost connection or previous installation cannot identify this radio.
+  hasRead:()=>!!readBackup&&!fileOnly&&!firmwareNeedsRead&&!!currentClassic(),
   releaseBluetooth:()=>{if(radio.connected)radio.disconnect();},
   afterWrite:()=>{firmwareNeedsRead=true;classic=null;writeDevice=null;workspace.render();refresh();note('Read the UV-32 again to check the installed firmware before writing settings.');}
  });
@@ -231,7 +234,6 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   }catch(error){note(error.message);}
  };
  (gpsWarning||read).insertAdjacentElement('beforebegin',save);
- const backupFile=addFileButton('uv32ReadBackup','↧ Save read backup',view);
  backupFile.onclick=()=>{
   if(!readBackup)return;
   if(!readBackup.profile&&readBackup.image.length===UV32_IMAGE_BYTES)exportImage(readBackup.image,fileTools.radioFilename('UV-32','img','backup'));
