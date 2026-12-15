@@ -1,3 +1,4 @@
+import {mountRanges,steps} from './uv32-ranges.mjs';
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
 import {renderUv32Help} from './uat-uv32-help.mjs?v=20.70';
 import {BACKLIGHT} from './uv32-classic.mjs';
@@ -149,21 +150,24 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    content.append(keys);
    const card=box('Radio Function');card.append(radioFunction(readout.functionFields));content.append(card);
    if(profile?.version){
-    const scan=box('VFO scan limits');
-    const makeMHz=(label,current)=>{
-     const wrap=el('label','uv32-edit-field'),input=el('input');
-     input.type='number';input.step='1';input.min='100';input.max='599';input.value=current>=100&&current<=599?String(current):'';
-     input.setAttribute('aria-label',label);wrap.append(el('span','',label),input);scan.append(wrap);return input;
-    };
-    const low=makeMHz('Lower limit (MHz)',values.get('VFO Scan Min')),high=makeMHz('Upper limit (MHz)',values.get('VFO Scan Max'));
-    scan.append(button('Apply scan limits',()=>apply(()=>profile.setScanRange(low.valueAsNumber,high.valueAsNumber))));content.append(scan);
     const connection=box('Bluetooth / GPS');
     connection.append(field('Bluetooth',(['Off','On'][profile.bluetooth]??'Unknown'),profile.setBluetooth,['Off','On']),
      el('p','','The Bluetooth switch and GPS Switch select the connection mode. Use a cable if Bluetooth is off.'));content.append(connection);
 
    }
   }else if(section==='VFO A / B'){
-   const wrap=el('div','uv32-vfo-grid');for(const [name,fields] of [['VFO A',readout.vfoA],['VFO B',readout.vfoB]]){const card=box(name),side=name.slice(-1);for(const [key,value] of fields){if(key==='Offset bytes'){const bytes=String(value).split(' ').map(x=>parseInt(x,16));const offset=bytes.every(x=>x>=0&&x<=9)?(Number(bytes.join(''))/1000).toFixed(3):value;card.append(field('Offset MHz',offset,v=>onEdit('vfo',{side,field:'Offset MHz',value:v})));continue;}if(['Frequency MHz','RX tone code','TX tone code','Busy Lock','Power code','Bandwidth','FHSS','Signalling code','Offset direction code','Step code','SQ Mode code'].includes(key)){const shown=key==='Power code'?['High','Low','Medium'][value]??value:value;const options=key==='Busy Lock'||key==='FHSS'?['Off','On']:key==='Bandwidth'?['Wide','Narrow']:key==='Power code'?['High','Low','Medium']:null;card.append(field(key,shown,v=>onEdit('vfo',{side,field:key,value:v}),options));}else card.append(pairs([[key,value]]));}wrap.append(card);}content.append(wrap);
+   const wrap=el('div','uv32-vfo-grid');for(const [name,fields] of [['VFO A',readout.vfoA],['VFO B',readout.vfoB]]){const card=box(name),side=name.slice(-1);for(const [key,value] of fields){if(key==='Step code' && steps[value]){card.append(field('Step',steps[value],v=>onEdit('vfo',{side,field:key,value:steps.indexOf(v)}),steps));continue;}if(key==='Offset bytes'){const bytes=String(value).split(' ').map(x=>parseInt(x,16));const offset=bytes.every(x=>x>=0&&x<=9)?(Number(bytes.join(''))/1000).toFixed(3):value;card.append(field('Offset MHz',offset,v=>onEdit('vfo',{side,field:'Offset MHz',value:v})));continue;}if(['Frequency MHz','RX tone code','TX tone code','Busy Lock','Power code','Bandwidth','FHSS','Signalling code','Offset direction code','Step code','SQ Mode code'].includes(key)){const shown=key==='Power code'?['High','Low','Medium'][value]??value:value;const options=key==='Busy Lock'||key==='FHSS'?['Off','On']:key==='Bandwidth'?['Wide','Narrow']:key==='Power code'?['High','Low','Medium']:null;card.append(field(key,shown,v=>onEdit('vfo',{side,field:key,value:v}),options));}else card.append(pairs([[key,value]]));}wrap.append(card);}mountRanges(d,wrap,capture);content.append(wrap);
+   const profile=getClassic?.(),values=new Map(readout.functionFields);
+   if(profile?.version){
+    const scan=box('Shared scan limits · whole MHz');
+    const makeMHz=(label,current)=>{
+     const wrap=el('label','uv32-edit-field'),input=el('input');
+     input.type='number';input.step='1';input.min='100';input.max='599';input.value=current>=100&&current<=599?String(current):'';
+     input.setAttribute('aria-label',label);wrap.append(el('span','',label),input);scan.append(wrap);return input;
+    };
+    const low=makeMHz('Lower limit (MHz)',values.get('VFO Scan Min')),high=makeMHz('Upper limit (MHz)',values.get('VFO Scan Max'));
+    scan.append(button('Apply scan limits',()=>apply(()=>profile.setScanRange(low.valueAsNumber,high.valueAsNumber))));scan.classList.add('uv32-scan-limits');wrap.append(scan);
+   }
   }else if(section==='DTMF'){
 
    const card=box('DTMF'),scroll=el('div','dtmf-scroll'),table=el('table','dtmf-table');

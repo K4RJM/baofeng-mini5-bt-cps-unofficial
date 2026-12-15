@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.61','VFO A and B have independent scan limits. Use Read Cable and open VFO A / B. VFO scanning shows the tuned frequency. Updated lettering and frequency digits. Keep the cable connected until installation finishes.'],
   ['1.1.58','Scanning requires Squelch Level 1–5. If it is Off, the radio prompts you to set it. The S-meter is slightly narrower and centered. The battery, MAIN and A/B line up on the left.'],
   ['1.1.57','Experimental APRS on 144.390 MHz with GPS, station and weather reports, texts, acknowledgments, gateway replies and USB KISS. Centered frequencies, a wider meter, quieter screen updates during scanning, AM reception and selectable audio profiles.'],
   ['1.1.4','Larger secondary channel readout, with its text and bank row higher on the screen.'],
@@ -9,7 +10,7 @@ const releases=[
   ['1.1','Program the eight key assignments, GPS systems, scan resume delay and APRS beacon settings from Ham-Rx.']
 ];
 export const latestVersion=releases[0][0];
-const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=b8ddcb483319';
+const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=aca0aaaf624e';
 
 function versionParts(version){
   if(typeof version!=='string'||!/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(version))return null;

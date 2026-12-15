@@ -421,3 +421,10 @@ aside.hamrx-sidebar{display:flex;flex-direction:column;gap:0;padding:0 10px 10px
  .topbar .brand{flex-wrap:wrap}
  .topbar .hamrx-mark{font-size:18px}
 }
+
+.uv32-scan-limits,.uv32-range-save{grid-column:1/-1}
+.uv32-range{border:0;border-top:1px solid currentColor;margin:12px 0 0;padding:6px 0 0;min-width:0}
+.uv32-range legend{font-weight:700;font-size:14px;padding-right:8px}
+.uv32-range label:first-of-type{display:flex;align-items:center;gap:6px;font-size:13px}
+.uv32-range input[type=checkbox]{width:16px;min-height:16px;height:16px;margin:3px 0}
+.uv32-range-save{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}

@@ -1,3 +1,4 @@
+import {limitsKey,rangeCapable,decode as decodeRanges,exchange as rangeExchange} from './uv32-ranges.mjs';
 import {identifyUv32Firmware,classicVersion,classicLine,hasClassicProfile,readProfile} from './uv32-classic.mjs';
 // UAT-only UV-32 cable read and write.
 // Protocol reference: CHIRP baofeng_uv17Pro.py (UV32 -> UV17ProGPS).
@@ -114,6 +115,7 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
     if((await exact(1))[0]===6){
      const next=async()=> (await exact(1))[0],version=await identifyUv32Firmware(send,next);
      onProfile(version,null);
+     if(rangeCapable(version))report[limitsKey]={version,port,data:decodeRanges(await classicLine(send,next,'?HR3'))};
      if(hasClassicProfile(version))onProfile(version,await readProfile(command=>classicLine(send,next,command)));
     }
    }catch(error){report.classicProbeError=error.message;}
