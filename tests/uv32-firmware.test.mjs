@@ -5,17 +5,18 @@ import {createHash} from 'node:crypto';
 import {firmwareChanges,installFirmwareUpdates,latestVersion} from '../scripts/uv32-firmware.mjs';
 
 test('offer only changes newer than the identified Classic version',()=>{
-  for(const value of [null,undefined,'','stock','1.1.x','1.1.4','1.1.10','2.0']){
+  for(const value of [null,undefined,'','stock','1.1.x','1.1.57','1.1.58','2.0']){
     assert.deepEqual(firmwareChanges(value),[]);
   }
-  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.4']);
+  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.57','1.1.4']);
+  for(const v of ['1.1.4','1.1.10','1.1.47','1.1.56'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.57']);
   assert.deepEqual(firmwareChanges('1.1'),firmwareChanges('1.1.0'));
-  assert.equal(firmwareChanges('1.0').length,5);
+  assert.equal(firmwareChanges('1.0').length,6);
 });
 test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'d0c8145bcb41813da1e875691924d1b6cd538fbd9c05304186677d293a5995b2');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'c0e4480e3303231441d59577f78a47415f86cf7bab982c4938b0cf01b74591f4');
 });
 
 test('UV-32 offers a confirmed install only after a real unidentified read, without changing Classic updates',t=>{
@@ -58,7 +59,9 @@ test('UV-32 offers a confirmed install only after a real unidentified read, with
   assert.equal(banner.textContent,'Firmware update available');
   banner.onclick();assert.ok(warning.hidden&&!start.disabled);
   byId('uv32FirmwareClose').onclick();
-  for(version of [latestVersion,'1.1.11']){fw.sync(true,false);assert.ok(banner.hidden);}
+  for(version of [latestVersion,'1.1.58']){fw.sync(true,false);assert.ok(banner.hidden);}
+  version=latestVersion;menu.onclick();assert.match(byId('uv32FirmwareVersions').textContent,/Current$/);
+  assert.ok(start.hidden);byId('uv32FirmwareClose').onclick();
   version=null;read=false;fw.sync(true,false);assert.ok(banner.hidden);
   delete navigator.serial;
   menu.onclick();assert.ok(consent.disabled&&start.disabled);

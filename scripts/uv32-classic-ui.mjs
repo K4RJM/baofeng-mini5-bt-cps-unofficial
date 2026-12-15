@@ -69,12 +69,12 @@ export function renderAdvancedClassic(d,card,profile,beaconOnly=false){
  numeric('APRS SSID',6,0,15);numeric('Beacon interval (minutes)',7,1,60);
  const save=el('button','Save Classic settings');save.type='button';save.id='saveUv32Classic';save.disabled=!profile?.dirty||!!profile?.invalid;
  save.onclick=()=>profile.save();form.append(save);card.append(form);
- const message=!profile?.version?'Read a UV-32 running Ham-Rx Classic v1.1 to edit these settings.':
-  !base?(profile.version==='1.0'?'Classic v1.0 supports these settings on the radio. Install Classic v1.1 to program them here.':'Read the radio again to load its Classic settings.'):
+ const message=!profile?.version?'Read a UV-32 running Classic v1.1 or later to edit these settings.':
+  !base?(profile.version==='1.0'?'Classic v1.0 supports these settings on the radio. Update Classic to program them here.':'Read the radio again to load its Classic settings.'):
   'Save Classic settings writes these values to the radio and reads them back. The factory DAT format stores standard settings only. Automatic beaconing starts on the radio under APRS → Settings.';
  card.append(el('p',message));
  if(!base){
-  const download=el('a','Download Classic v1.1 for the UV-32');download.href='https://k4rjm.github.io/ham-rx-classic/v1.1/Ham-Rx_Classic_UV32_v1.1_Complete.zip';card.append(download);
+  card.append(el('p','For Classic updates, save a backup and open UV-32 firmware in the programmer.'));
  }
 }
 

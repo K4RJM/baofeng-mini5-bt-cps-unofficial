@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.57','Experimental APRS on 144.390 MHz with GPS, station and weather reports, texts, acknowledgments, gateway replies and USB KISS. Centered frequencies, a wider meter, quieter screen updates during scanning, AM reception and selectable audio profiles.'],
   ['1.1.4','Larger secondary channel readout, with its text and bank row higher on the screen.'],
   ['1.1.3','More space between the upper S-meter and the yellow divider during reception.'],
   ['1.1.2','The active frequency is centered between the channel name and the bank/channel row.'],
@@ -39,7 +40,7 @@ export function installFirmwareUpdates({document:d,menu,backup,original,getVersi
     const version=getVersion(),changes=firmwareChanges(version);
     const manual=!versionParts(version);
     $('uv32FirmwareTitle').textContent=manual?'Install Ham-Rx Classic':changes.length?'Firmware update available':'UV-32 firmware';
-    $('uv32FirmwareVersions').textContent=(manual?'Firmware unidentified':'Installed Classic v'+version)+' · Classic v'+latestVersion+' available';
+    $('uv32FirmwareVersions').textContent=(manual?'Firmware unidentified':'Installed Classic v'+version)+(manual||changes.length?' · Classic v'+latestVersion+' available':version===latestVersion?' · Current':' · Newer than public v'+latestVersion);
     $('uv32ChangesTitle').hidden=!manual&&!changes.length;
     $('uv32ChangesTitle').textContent=manual?'Classic release highlights':'Changes since v'+version;
     $('uv32Changes').replaceChildren(...(manual?releases:changes).map(([v,text])=>{
