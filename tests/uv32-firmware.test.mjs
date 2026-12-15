@@ -13,11 +13,12 @@ test('offer only changes newer than the identified Classic version',()=>{
   assert.deepEqual(firmwareChanges('1.1.57').map(([x])=>x),['1.1.58']);
   assert.deepEqual(firmwareChanges('1.1'),firmwareChanges('1.1.0'));
   assert.equal(firmwareChanges('1.0').length,7);
+  assert.match(firmwareChanges('1.1.57')[0][1],/requires Squelch Level/);
 });
 test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'3a20a00897fcd463d59e9dcab3995fb697d14fa2306ddf8e7335baaeb79b12d6');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'b8ddcb483319a51d3d7297bca8120edf450f2aa8a812d6b972bc846c5a272041');
 });
 
 test('UV-32 offers a confirmed install only after a real unidentified read, without changing Classic updates',t=>{
@@ -51,7 +52,7 @@ test('UV-32 offers a confirmed install only after a real unidentified read, with
   byId('uv32FirmwareClose').onclick();banner.onclick();
   assert.ok(!consent.checked&&start.disabled);
   consent.checked=true;consent.onchange();start.onclick();
-  assert.equal(released,1);assert.equal(loader.child.src,'assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html');
+  assert.equal(released,1);assert.equal(loader.child.src,'assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=b8ddcb483319');
   assert.match(byId('uv32FirmwareMessage').textContent,/factory firmware/);
   byId('uv32FirmwareClose').onclick();
   fw.sync(false,false);assert.ok(banner.hidden&&menu.hidden);
