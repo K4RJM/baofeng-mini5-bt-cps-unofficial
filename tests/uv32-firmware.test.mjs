@@ -5,18 +5,19 @@ import {createHash} from 'node:crypto';
 import {firmwareChanges,installFirmwareUpdates,latestVersion} from '../scripts/uv32-firmware.mjs';
 
 test('offer only changes newer than the identified Classic version',()=>{
-  for(const value of [null,undefined,'','stock','1.1.x','1.1.57','1.1.58','2.0']){
+  for(const value of [null,undefined,'','stock','1.1.x','1.1.58','1.1.59','2.0']){
     assert.deepEqual(firmwareChanges(value),[]);
   }
-  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.57','1.1.4']);
-  for(const v of ['1.1.4','1.1.10','1.1.47','1.1.56'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.57']);
+  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.58','1.1.57','1.1.4']);
+  for(const v of ['1.1.4','1.1.10','1.1.47','1.1.56'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.58','1.1.57']);
+  assert.deepEqual(firmwareChanges('1.1.57').map(([x])=>x),['1.1.58']);
   assert.deepEqual(firmwareChanges('1.1'),firmwareChanges('1.1.0'));
-  assert.equal(firmwareChanges('1.0').length,6);
+  assert.equal(firmwareChanges('1.0').length,7);
 });
 test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'c0e4480e3303231441d59577f78a47415f86cf7bab982c4938b0cf01b74591f4');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'3a20a00897fcd463d59e9dcab3995fb697d14fa2306ddf8e7335baaeb79b12d6');
 });
 
 test('UV-32 offers a confirmed install only after a real unidentified read, without changing Classic updates',t=>{
@@ -59,7 +60,7 @@ test('UV-32 offers a confirmed install only after a real unidentified read, with
   assert.equal(banner.textContent,'Firmware update available');
   banner.onclick();assert.ok(warning.hidden&&!start.disabled);
   byId('uv32FirmwareClose').onclick();
-  for(version of [latestVersion,'1.1.58']){fw.sync(true,false);assert.ok(banner.hidden);}
+  for(version of [latestVersion,'1.1.59']){fw.sync(true,false);assert.ok(banner.hidden);}
   version=latestVersion;menu.onclick();assert.match(byId('uv32FirmwareVersions').textContent,/Current$/);
   assert.ok(start.hidden);byId('uv32FirmwareClose').onclick();
   version=null;read=false;fw.sync(true,false);assert.ok(banner.hidden);

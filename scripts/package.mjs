@@ -3,7 +3,7 @@ const files=['rdt-import.mjs','docs/RDT-IMPORT.md','csv-import.mjs','docs/CSV-IM
 files.push('docs/KNOWN-LIMITATIONS.md','docs/F13-COVERAGE.md',);
 files.push('channel-workspace.mjs','channel-inline-ui.mjs','assets/mini5-blue.png','assets/uv32-blue.jpg','assets/uv32-front.webp','assets/uv32-cps-defaults.dat','assets/bj9000.jpg','assets/rt950pro-controls.jpg','assets/favicon.svg');await mkdir('dist/assets',{recursive:true});
 await mkdir('dist/scripts',{recursive:true});await mkdir('dist/read-test',{recursive:true});await mkdir('dist/docs',{recursive:true});
-files.push('assets/Ham-Rx_Classic_Flasher_1.1.57.html','assets/Ham-Rx_Classic_1.1.57_Source.zip');
+files.push('assets/Ham-Rx_Classic_Flasher_1.1.58.html','assets/Ham-Rx_Classic_1.1.58_Source.zip');
 files.push('help-layout.css','help-manuals.mjs','docs/document.css','docs/AUDIT-2026-10-14.md');
 await mkdir('dist/docs/manuals',{recursive:true});files.push('docs/manuals/UV32-Classic-v1.0.pdf','docs/manuals/ham-rx-cps-user-guide-v20.27.pdf','docs/manuals/README.md');
 await mkdir('dist/vendor/pdfjs',{recursive:true});files.push('docs/manuals/viewer.html','docs/manuals/viewer.css','docs/manuals/viewer.mjs','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/LICENSE','vendor/pdfjs/README.md');

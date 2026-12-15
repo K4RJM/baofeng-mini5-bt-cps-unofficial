@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.58','With Squelch Off, scanning uses the Level 1 signal detector instead of pausing on quiet channels. Open audio returns when you stop scanning. Your saved squelch level is unchanged.'],
   ['1.1.57','Experimental APRS on 144.390 MHz with GPS, station and weather reports, texts, acknowledgments, gateway replies and USB KISS. Centered frequencies, a wider meter, quieter screen updates during scanning, AM reception and selectable audio profiles.'],
   ['1.1.4','Larger secondary channel readout, with its text and bank row higher on the screen.'],
   ['1.1.3','More space between the upper S-meter and the yellow divider during reception.'],
