@@ -81,3 +81,65 @@
 .rt950-side-key:is(:hover,:focus-visible,.tutorial-active) rect{fill:var(--selected);stroke:var(--blue)}
 @media(max-width:550px){.rt950-help .radio-tutorial-layout{grid-template-columns:1fr}.rt950-help .radio-tutorial-panel{padding:.5rem 0}}
 @media(max-width:480px){.uv32-tutorial-head{column-gap:5px}.uv32-tutorial-head button{white-space:normal;max-width:8em}}
+
+.uv32-guide { min-width:0; grid-column:1 / -1 }
+.uv32-guide-bar,.uv32-stock-manual,.uv32-key-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.uv32-guide-bar { margin:0 0 12px }
+.uv32-guide-bar button[aria-pressed=true] { background:var(--primary,#1666cb); color:white; border-color:transparent }
+.uv32-guide .uv32-stock-manual,.uv32-guide .uv32-classic-manual { margin:0 0 14px }
+.uv32-guide .uv32-stock-manual { justify-content:space-between; padding:16px 18px; border-left:4px solid #1386ed }
+.uv32-guide .card h3,.uv32-guide .card p { margin:4px 0 }
+.uv32-keys { padding:16px; grid-column:1 / -1; min-width:0 }
+.uv32-keys fieldset { border:none; padding:0; margin:0; min-width:0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:22px }
+.uv32-key-grid { display:grid; grid-template-columns:auto repeat(2,minmax(0,1fr)); align-items:center; gap:7px 12px }
+.uv32-key-grid span,.uv32-key-extras label { font-weight:600; font-size:.9rem; color:var(--muted) }
+.uv32-key-extras label { display:grid; gap:7px; margin-bottom:14px; grid-template-columns:minmax(0,1fr) }
+.uv32-keys select { color:var(--text); width:100%; min-width:0; margin:0; text-overflow:ellipsis; padding:7px; font-size:.95rem }
+.uv32-key-actions [role=status]{ font-size:.9rem }
+@media(max-width:1000px){.uv32-keys fieldset{grid-template-columns:minmax(0,1fr);gap:12px}.uv32-key-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:600px){.uv32-key-grid {gap:6px 4px}.uv32-keys {padding:10px}.uv32-keys select{font-size:.85rem;padding:6px 2px}}
+
+/* Classic help only. The stock guide keeps its original layout. */
+.uv32-classic-help{grid-template-columns:minmax(0,58fr) minmax(0,42fr);--key-columns:minmax(145px,34%) minmax(0,1fr);gap:14px 18px}
+.uv32-classic-help .help-tutorial-host{grid-row:1}
+.uv32-classic-help .uv32-tutorial-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.uv32-classic-help .uv32-tutorial-head p{order:3;flex-basis:100%}
+.uv32-classic-help .uv32-tutorial-head button{margin:0 0 0 auto}
+.uv32-classic-help .radio-tutorial-layout{align-items:start}
+.uv32-classic-help .uv32-radio-drawing{height:min(455px,60vh)}
+.uv32-key-detail{min-width:0;overflow-wrap:anywhere}
+.uv32-key-summary h3{font-size:15px}
+.uv32-assignment-grid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));font-size:13px;line-height:1.25;align-items:stretch;border-bottom:1px solid var(--border);margin:8px 0}
+.uv32-assignment-grid span{padding:6px 4px;border-top:1px solid var(--border);align-content:center}
+.uv32-assignment-grid span:nth-child(-n+3){color:var(--muted);font-size:12px;font-weight:650;background:var(--raised)}
+.uv32-assignment-grid button{align-self:center;padding:3px 6px;min-height:27px;margin:3px 6px 3px 0;font-weight:700;font-size:13px;color:var(--blue)}
+.uv32-assignment-grid button[aria-pressed=true]{background:var(--selected);border-color:var(--blue)}
+.uv32-classic-help .radio-tutorial-panel{height:auto;max-height:none;overflow:visible;scrollbar-gutter:auto;padding:9px 0 0;margin-top:10px;border-top:1px solid var(--border)}
+.uv32-classic-help .radio-tutorial-panel h3{margin:0}
+.uv32-classic-help .radio-tutorial-panel h4{margin:8px 0 2px;color:var(--blue)}
+.uv32-classic-help .radio-tutorial-panel p,.uv32-key-summary p{font-size:13px;line-height:1.4}
+.uv32-guide .uv32-key-library{margin:0;padding:14px 16px;min-width:0}
+.uv32-library-head,.uv32-library-filters{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.uv32-library-head span{font-size:13px}
+.uv32-library-filters{margin:8px 0 0}
+.uv32-library-filters :is(input,select){font-size:14px;min-width:0;width:auto;max-width:100%;padding:7px}
+.uv32-library-filters input{flex:1 1 8rem}
+.uv32-library-list{max-height:clamp(330px,55vh,510px);overflow:auto;scrollbar-gutter:stable;padding-right:6px;margin-top:10px;border-top:1px solid var(--border)}
+.uv32-library-list h4{margin:0;padding:9px 0 4px;color:var(--blue);font-size:14px}
+.uv32-library-list dl{margin:0;display:block}
+.uv32-library-list dt{font-size:14px;font-weight:650;margin:5px 0 1px}
+.uv32-library-list dd{font-size:13px;line-height:1.42;margin:0;padding:0 0 7px;border-bottom:1px solid var(--border)}
+.uv32-help-notes{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.uv32-help-notes .card{margin:0}
+.uv32-help-notes p,.uv32-help-notes ol{font-size:13px}
+@media(max-width:1120px){
+ .uv32-classic-help{grid-template-columns:minmax(0,1fr)}
+ .uv32-classic-help .help-reference{grid-column:1;grid-row:2}
+ .uv32-classic-help .uv32-radio-drawing{height:min(405px,60vh)}
+}
+@media(max-width:750px){
+ .uv32-help-notes{grid-template-columns:minmax(0,1fr)}
+ .uv32-classic-help .uv32-radio-drawing{height:275px}
+ .uv32-library-filters{flex-wrap:wrap}
+ .uv32-classic-help .uv32-key-library{padding:12px}
+}

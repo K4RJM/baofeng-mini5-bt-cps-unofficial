@@ -6,17 +6,20 @@ import {UV32_IMAGE_BYTES} from './uat-uv32-image.mjs';
 import {UV32_BLUETOOTH_IMAGE_BYTES} from './uv32-codec.mjs';
 import {rt950Models} from './rt950-models.mjs';
 import {createRt950Workspace} from './rt950-workspace.mjs';
-import {installFirmwareUpdates} from './uv32-firmware.mjs';
+import {installFirmwareUpdates} from './uv32-firmware.mjs?v=20.129';
+import {withNames,editName,hasNames,supportsNames,stockCopy} from './uv32-names.mjs';
+import {limitsKey} from './uv32-ranges.mjs';
+import {classicVersion} from './uv32-keys.mjs';
 import {installRadioBookmark} from './radio-bookmark.mjs';
-import {readUv32SerialImage,writeUv32SerialImage,withClassicCable} from './uat-uv32-serial.mjs?v=20.66';
+import {readUv32SerialImage,writeUv32SerialImage,withClassicCable} from './uat-uv32-serial.mjs?v=20.129';
 import {hasClassicProfile,readProfile,writeProfile,bluetoothProfile,editClassicBacklight,editClassicScanRange} from './uv32-classic.mjs';
 import {openUv32Capture} from './uat-uv32-capture.mjs?v=20.70';
-import {createUv32Workspace} from './uat-uv32-workspace.mjs?v=20.70';
+import {createUv32Workspace} from './uat-uv32-workspace.mjs?v=20.129';
 import {readUv32ChirpImage,saveUv32ChirpImage,planUv32Import,stageUv32Import,editPendingUv32Channel,removeUv32Channels,uv32ChannelList} from './uv32-files.mjs';
 import {readUv32Dat,writeUv32Dat} from './uv32-dat.mjs';
 import {applyUv32Dat,datChannelsForUv32,updateUv32Dat,uv32DatSettings} from './uv32-dat-image.mjs';
 import {UV32_CHANNEL_BYTES} from './uv32-codec.mjs';
-import {uv32ChannelFrequencyError,uv32WorkspaceImage,uv32ChannelCaptureImage,uv32ImageFromHex,uv32ImageToHex,uv32Preview,editUv32Channel,moveUv32Channel,insertUv32Channel,editUv32ZoneName,editUv32Dtmf,editUv32Setting,editUv32Vfo,uv32BluetoothFieldChanges,changedUv32Blocks} from './uat-uv32-edit.mjs?v=20.56';
+import {uv32ChannelFrequencyError,uv32WorkspaceImage,uv32ChannelCaptureImage,uv32ImageFromHex,uv32ImageToHex,uv32Preview,moveUv32Channel,insertUv32Channel,editUv32ZoneName,editUv32Dtmf,editUv32Setting,editUv32Vfo,uv32BluetoothFieldChanges,changedUv32Blocks} from './uat-uv32-edit.mjs?v=20.56';
 
 export function installUv32Reader({radio,run,connect,message,refresh,renderMini5,workspaceStatus,bluetooth,fileTools}){
  const d=document,$=id=>d.getElementById(id),select=$('uatProtocol');
@@ -53,7 +56,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   p.values=saved;p.draft=saved.slice();return true;
  };
  const classicPanel=()=>({
-  values:currentClassic()?.draft,dirty:profileDirty(currentClassic()),invalid:currentClassic()?.errors.size,
+  saved:currentClassic()?.values,values:currentClassic()?.draft,dirty:profileDirty(currentClassic()),invalid:currentClassic()?.errors.size,
   stage:(offset,bytes,title)=>{
    const p=currentClassic();if(!p?.draft)return;
    if(bytes){p.draft.set(bytes,offset);p.errors.delete(offset);}else p.errors.set(offset,title);
@@ -93,9 +96,18 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
  const capacityMessage=()=>pending.length?'Remove '+pending.length+' channel'+(pending.length===1?'':'s')+' before writing. The UV-32 holds 1,000.':'';
  const remember=()=>{undo.push({image:editedImage,pending});if(undo.length>30)undo.shift();};
  const currentView=()=>{
-  if(!pending.length||!preview)return preview;
+  if(!preview)return preview;
+  const live=currentClassic(),report={...preview,[classicVersion]:live?.version};
+  // Never carry a cable link into an offline workspace or across a firmware update.
+  if(!live?.port||report[limitsKey]?.port!==live.port)delete report[limitsKey];
+  if(report[limitsKey]){
+   report[limitsKey].keys=live.values;
+   report[limitsKey].keyDraft=profileDirty(live)?live.draft:null;
+  }
+  const display=withNames(report,editedImage);
+  if(!pending.length)return display;
   const extra=pending.map(({row},i)=>({...row,number:1001+i}));
-  return {...preview,overCapacity:pending.length,preview:{...preview.preview,channels:preview.preview.channels.concat(extra)}};
+  return {...display,overCapacity:pending.length,preview:{...display.preview,channels:display.preview.channels.concat(extra)}};
  };
  const workspace=createUv32Workspace({document:d,select,getCapture:currentView,getClassic:classicPanel,canEditSetting:offset=>!datTemplate||!importedSettings||importedSettings.has(offset),canUndo:()=>undo.length>0,onUndo:()=>{
   if(!undo.length)return;({image:editedImage,pending}=undo.pop());preview={...capture,...uv32Preview(editedImage),wireHex:uv32ImageToHex(editedImage)};note(`UV-32 edits: ${changedUv32Blocks(originalImage(),editedImage).length} memory blocks changed`);refresh();
@@ -107,7 +119,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   }else if(kind==='channel'&&payload.number>1000){
    nextPending=editPendingUv32Channel(pending,payload.number,payload.patch);
   }else{
-   const actions={channel:()=>editUv32Channel(editedImage,payload.number,payload.patch),move:()=>moveUv32Channel(editedImage,payload.from,payload.to),insert:()=>insertUv32Channel(editedImage,payload.number),zone:()=>editUv32ZoneName(editedImage,payload.number,payload.value),dtmf:()=>editUv32Dtmf(editedImage,payload),setting:()=>editUv32Setting(editedImage,payload.name,payload.value),vfo:()=>editUv32Vfo(editedImage,payload.side,payload.field,payload.value)};
+   const actions={channel:()=>editName(editedImage,payload.number,payload.patch,currentView()),move:()=>moveUv32Channel(editedImage,payload.from,payload.to),insert:()=>insertUv32Channel(editedImage,payload.number),zone:()=>editUv32ZoneName(editedImage,payload.number,payload.value),dtmf:()=>editUv32Dtmf(editedImage,payload),setting:()=>editUv32Setting(editedImage,payload.name,payload.value),vfo:()=>editUv32Vfo(editedImage,payload.side,payload.field,payload.value)};
    if(!actions[kind])throw Error('Unknown UV-32 edit');
    next=actions[kind]();
   }
@@ -227,7 +239,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     template=readUv32Dat(new Uint8Array(await response.arrayBuffer()));
     if(editedImage!==image||select.value!=='uv32')return;
    }
-   const bytes=writeUv32Dat(updateUv32Dat(template,image));
+   const bytes=writeUv32Dat(updateUv32Dat(template,stockCopy(image)));
    readUv32Dat(bytes);
    fileTools.saveDatCopy(bytes,'UV-32');
    note(original?'Saved UV-32 DAT with settings from the original DAT.':'Saved UV-32 DAT. Fields unavailable from this workspace use stock CPS defaults.');
@@ -331,7 +343,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   catch(error){note(error.message);refresh();}
  };
  view.onclick=()=>workspace.render();
- save.onclick=()=>{if(!pending.length&&editedImage&&capture?.readout&&!channelOnly()&&!datOnly)exportImage(editedImage,fileTools.radioFilename('UV-32','img'));};
+ save.onclick=()=>{if(!pending.length&&editedImage&&capture?.readout&&!channelOnly()&&!datOnly)exportImage(stockCopy(editedImage),fileTools.radioFilename('UV-32','img'));};
  cancel.onclick=()=>{controller?.abort();cancel.disabled=true;note('Stopping UV-32 operation after the current request…');};
  if(bluetooth)read.onclick=()=>run(async()=>{
   classic=null;readBackup=null;detachedProfile=null;
@@ -387,6 +399,7 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
     if(profileSaved&&!changedUv32Blocks(originalImage(),staged).length){
      note('Classic settings saved and verified on the radio.');workspace.render();return;
     }
+    if(hasNames(staged))throw Error('Use Write Cable for Classic names over 12 characters.');
     if(needsClassicCheck()&&!await bluetoothProfile(radio).identify())throw Error('Read a Ham-Rx Classic radio to write these Classic settings.');
     const report=await bluetooth.writeUv32Bluetooth(radio,baseline,staged,{
      signal:controller.signal,stage:note,fileSettings:importedSettings,classicBluetoothEdit:classicEdits.has(0x8062),
@@ -414,11 +427,14 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
   return run(async()=>{
   controller=new AbortController();note('Choose the UV-32 programming cable…');refresh();let profileSaved=false;
   try{const port=await portPromise;
+   const extended=hasNames(editedImage);
+   if(extended&&(!supportsNames(currentView())||currentClassic()?.port!==port))
+    throw Error('Use Read Cable with the same Classic radio before writing longer names.');
    profileSaved=await persistProfile(classic,port);
    if(profileSaved&&!changedUv32Blocks(originalImage(),editedImage).length){
     note('Classic settings saved and verified on the radio.');workspace.render();return;
    }
-   note('Writing the complete UV-32 image…');const report=await writeUv32SerialImage(port,fileOnly?{kind:'uv32-chirp-image',wireHex:capture.wireHex}:capture,editedImage,{requireClassic:needsClassicCheck(),signal:controller.signal,progress:(stage,n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 ${stage}: block ${n}/${total}`);}});
+   note('Writing the complete UV-32 image…');const report=await writeUv32SerialImage(port,fileOnly?{kind:'uv32-chirp-image',wireHex:capture.wireHex}:capture,editedImage,{requireClassic:needsClassicCheck(),namesVersion:extended?classic.version:null,signal:controller.signal,progress:(stage,n,total)=>{const p=$('progress');p.max=total;p.value=n;note(`UV-32 ${stage}: block ${n}/${total}`);}});
    const updated={...capture,...uv32Preview(editedImage),wireHex:uv32ImageToHex(editedImage)};
    capture=fileOnly?updated:openUv32Capture(updated);preview=capture;undo=[];note(`UV-32 cable write complete. All ${report.completedBlocks} blocks acknowledged.`);workspace.render();
   }catch(error){if(profileSaved)throw Error('Classic settings were saved and verified. Channel/settings write stopped. '+error.message);

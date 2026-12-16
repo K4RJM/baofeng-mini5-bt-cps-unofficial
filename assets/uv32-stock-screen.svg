@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" role="img" aria-label="UV-32 stock analog display example">
+<rect width="240" height="320" fill="#030507"/>
+<g font-family="Arial, sans-serif" fill="#edf8ff" font-weight="bold">
+<g fill="none" stroke="#66ff94" stroke-width="3"><rect x="194" y="9" width="34" height="15"/><path d="M232 12v9 M200 13v7m6-7v7m6-7v7m6-7v7"/></g>
+<g font-size="17" fill="#75d9ff"><text x="9" y="23">GPS</text><text x="107" y="23">DW</text></g>
+<path stroke="#748897" d="M5 32h230 M5 148h230 M5 264h230"/>
+<g font-size="16" fill="#6ee5ff"><text x="9" y="52">H   W   −</text><text x="9" y="169">H   W   +</text></g>
+<g fill="#bc291c"><rect x="197" y="37" width="35" height="20"/><rect x="197" y="153" width="35" height="20"/><rect x="9" y="91" width="20" height="22"/><rect x="9" y="207" width="20" height="22"/></g>
+<g font-size="17" text-anchor="middle"><text x="214" y="53">FM</text><text x="214" y="169">FM</text><text x="19" y="108">A</text><text x="19" y="224">B</text>
+<g font-size="24"><text x="120" y="79">West Palm</text><text x="120" y="195">Gardens JTRG</text></g>
+<g font-size="32"><text x="120" y="111">146.67000</text><text x="120" y="227">444.22500</text></g></g>
+<g font-size="16" fill="#ffdc5e"><text x="9" y="137">Zone 1</text><text x="9" y="253">Zone 1</text></g>
+<g font-size="16" text-anchor="end"><text x="229" y="137">CH 12</text><text x="229" y="253">CH 4</text></g>
+<g font-size="19" fill="#7ddfff"><text x="120" y="287" text-anchor="middle">19:34</text><text x="9" y="311">Menu</text><text x="231" y="311" text-anchor="end">A/B</text></g></g></svg>

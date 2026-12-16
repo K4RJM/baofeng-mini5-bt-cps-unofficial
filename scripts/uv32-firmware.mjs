@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.78','Read Cable, then open Optional settings → Power Display. Switch between Ham-Rx, Baofeng, Custom 1 and Custom 2 or show battery voltage. Save the choice and restart. You can also use Menu → 4 → 2. This release includes numbered menus, editable keys, faster frequency redraws and up to 16 characters for Classic names that fit the screen. Keep USB connected until the display checks finish.'],
   ['1.1.63','Larger zone, channel, audio profile, TX and meter labels. The power badge aligns with MAIN and W. Lettering activates automatically after verification.'],
   ['1.1.61','VFO A and B have independent scan limits. Use Read Cable and open VFO A / B. VFO scanning shows the tuned frequency. Updated lettering and frequency digits. Keep the cable connected until installation finishes.'],
   ['1.1.58','Scanning requires Squelch Level 1–5. If it is Off, the radio prompts you to set it. The S-meter is slightly narrower and centered. The battery, MAIN and A/B line up on the left.'],
@@ -11,7 +12,7 @@ const releases=[
   ['1.1','Program the eight key assignments, GPS systems, scan resume delay and APRS beacon settings from Ham-Rx.']
 ];
 export const latestVersion=releases[0][0];
-const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=48be3546f83d';
+const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=5b873bc30795';
 
 function versionParts(version){
   if(typeof version!=='string'||!/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(version))return null;

@@ -1,8 +1,11 @@
-import {mountRanges,steps} from './uv32-ranges.mjs';
+import {mountPictures} from './uv32-pictures.mjs';
+import {nameChoice,nameHint} from './uv32-names.mjs';
+import {keyCapable} from './uv32-keys.mjs';
+import {mountRanges,steps,limitsKey} from './uv32-ranges.mjs';
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
-import {renderUv32Help} from './uat-uv32-help.mjs?v=20.70';
+import {renderUv32Help} from './uat-uv32-help.mjs?v=20.129';
 import {BACKLIGHT} from './uv32-classic.mjs';
-import {renderClassicSettings,renderAdvancedClassic} from './uv32-classic-ui.mjs';
+import {renderClassicSettings,renderAdvancedClassic} from './uv32-classic-ui.mjs?v=20.129';
 import {UV32_SETTING_OPTIONS} from './uat-uv32-edit.mjs?v=20.55c';
 import {emptyUv32Readout} from './uat-uv32-image.mjs';
 import {UV32_TONES,addUv32ToneOptions} from './uat-uv32-tones.mjs?v=20.61';
@@ -95,6 +98,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   if(modes){values.set('Work Mode A',['Frequency Mode','Ch Mode'][modes[1]]??`Code ${modes[1]}`);values.set('Work Mode B',['Frequency Mode','Ch Mode'][modes[2]]??`Code ${modes[2]}`);}
   const grid=el('div','uv32-cps-grid');
   for(const names of cpsColumns){const column=el('dl','uv32-cps-column');for(const name of names){
+   if(keyCapable(profile?.version)&&name==='Power On Dis Type')continue;
    const row=el('div','uv32-cps-field'),source=cpsAliases[name]??name,raw=values.get(source);
    const title=(isClassic&&classicNames[name])||({'PTT-ID':'VFO PTT-ID','Busy Lock':'VFO busy lock','Voice Switch':'Voice prompts','Vox Dly Time':'VOX delay','Menu Quit Timer':'Menu timeout','TOT Alarm':'Transmit timeout warning','Send ID Delay':'PTT-ID send delay','Sound Alarm':'Alarm tone','Rpt Tail Clear':'Repeater tail clear','Rpt Tail Delay':'Repeater tail delay','Selected VFO':'Active VFO'}[name])||name;
    const label=el('dt','',title),cell=el('dd'),spec=UV32_SETTING_OPTIONS[name];
@@ -141,6 +145,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   if(section==='Channels')renderChannels(content,capture);
   else if(section==='Optional settings'){
    const values=new Map(readout.functionFields),profile=getClassic?.();
+   if(keyCapable(profile?.version))mountPictures(d,content,capture);
    const keys=box('Programmable keys'),nativeLabel=profile?.version?'SK1 short press · factory default':'SK1 short press';
    keys.append(field(nativeLabel,values.get('Skey1 Short')??'',value=>onEdit('setting',{name:'Skey1 Short',value}),UV32_SETTING_OPTIONS['Skey1 Short'].values));
    if(profile?.values){
@@ -185,7 +190,11 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    settings.append(left,right);card.append(settings);content.append(card);
   }else if(section==='APRS / Classic'){
    const card=box('Ham-Rx Classic');renderClassicSettings(d,card,getClassic?.());content.append(card);
-  }else{renderUv32Help(d,content,getClassic?.());}
+  }else{
+   const profile=getClassic?.();
+   const guide=profile?.version&&!capture?.[limitsKey]?{...capture,[limitsKey]:{version:profile.version,keys:profile.saved,keyDraft:profile.dirty?profile.values:null}}:capture;
+   renderUv32Help(d,content,guide);
+  }
   if(!capture?.readout&&['DTMF','VFO A / B','Optional settings'].includes(section)){
    for(const field of content.querySelectorAll('input,select'))field.disabled=true;
   }
@@ -199,7 +208,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   const toolbar=el('div','toolbar'),controls=el('div','toolbar-controls');
   const input=el('input');input.type='search';input.id='uv32ChannelSearch';input.placeholder='Search name, frequency, channel';input.setAttribute('aria-label','Search UV-32 channels');input.value=search;input.oninput=()=>{search=input.value;page=0;renderChannelsOnly();};controls.append(input);
   const emptyLabel=el('label','check'),checkbox=el('input');checkbox.type='checkbox';checkbox.checked=showEmpty;checkbox.onchange=()=>{showEmpty=checkbox.checked;page=0;renderChannelsOnly();};emptyLabel.append(checkbox,'Show empty slots');controls.append(emptyLabel);
-  toolbar.append(controls);
+  nameChoice(d,controls,capture,render);toolbar.append(controls);
   if(excess){
    const review=button('Review '+excess+' extra channel'+(excess===1?'':'s'),()=>goBank(11));
    review.title='Remove '+excess+' before writing. The radio holds 1,000 channels.';toolbar.append(review);
@@ -284,7 +293,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
      else if(choices[key]){for(const option of choices[key]){const item=el('option','',key==='squelch'?SQ_LABELS[option]:option);item.value=option;input.append(item);}if(!choices[key].includes(value)){const item=el('option','',key==='squelch'?(SQ_LABELS[value]??value):value);item.value=value;input.prepend(item);}input.value=value;}
      else input.value=value;
      input.setAttribute('aria-label',`Channel ${number} ${label}`);input.title=key==='squelch'?sqHelp(value):COL_HELP[key];inputs[key]=input;initial[key]=value;
-     wrap.append(caption,input);form.append(wrap);
+     wrap.append(caption,input);if(key==='name')nameHint(input,getCapture(),wrap);form.append(wrap);
     }
     editor.append(form);
     const actions=el('div','dialog-actions channel-editor-actions'),navigation=el('div','editor-navigation');
@@ -311,7 +320,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
    else if(choices[key]){for(const value of choices[key]){const option=el('option','',key==='squelch'?SQ_LABELS[value]:value);option.value=value;control.append(option);}if(!choices[key].includes(initial)){const option=el('option','',key==='squelch'?(SQ_LABELS[initial]??initial):initial);option.value=initial;control.prepend(option);}control.value=initial;}
    else{control.value=initial;if(key==='rx'||key==='tx')control.inputMode='decimal';}
    control.setAttribute('aria-label',`Channel ${row.number} ${label}`);control.title=key==='squelch'?sqHelp(initial):COL_HELP[key];
-   tr.dataset.editing='true';tr.onclick=null;tr.onkeydown=null;cell.replaceChildren(el('span','',cell.textContent),control);
+   tr.dataset.editing='true';tr.onclick=null;tr.onkeydown=null;cell.replaceChildren(el('span','',cell.textContent),control);if(key==='name')nameHint(control,getCapture(),cell);
    let finished=false;
    const finish=(cancel,keepInvalid=false)=>{
     if(finished)return false;

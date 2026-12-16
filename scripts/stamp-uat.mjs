@@ -48,7 +48,7 @@ if(live){
 await writeFile('dist/index.html',html);
 let app=await readFile('dist/app.mjs','utf8');
 const bluetoothImports="import {captureUv32Channels} from './uat-uv32-read.mjs';\nimport {writeUv32Bluetooth} from './uat-uv32-write.mjs';\n";
-app=bluetoothImports+"import {installUv32Reader} from './uat-uv32-ui.mjs';\nlet uatUv32Reader;\n"+app;
+app=bluetoothImports+"import {installUv32Reader} from './uat-uv32-ui.mjs?v=20.129';\nlet uatUv32Reader;\n"+app;
 
 app=replaceOnce(app,"$('content').inert=busy;$('tabs').inert=busy;","$('content').inert=busy;$('tabs').inert=busy;uatUv32Reader?.sync(busy);");
 app=replaceOnce(app,"$('help').onclick=()=>{tab='Radio & help';render();};","$('help').onclick=()=>{if(uatUv32Reader?.openHelp())return;tab='Radio & help';render();};");
@@ -64,7 +64,7 @@ app=app.replace(/<li><strong>Save diagnostic report<\/strong>.*?<\/li>/g,'')
  .replace(/\$\('report'\)\.onclick=\(\)=>save\(JSON\.stringify\(\{build:[^\r\n]*(?=\r?\n)/,'');
 await writeFile('dist/app.mjs',app);
 const bluetoothModules=['uat-protocols.mjs','uat-uv32-read.mjs','uat-uv32-write.mjs'];
-for(const file of [...bluetoothModules,'cps-nrbf.mjs','rt950-native-defaults.mjs','rt950-native.mjs','rt950-models.mjs','rt950-serial.mjs','rt950-import.mjs','rt950-core.mjs','rt950-channels.mjs','rt950-chirp.mjs','rt950-workspace.mjs','rt950-factory.mjs','rt950-forms.mjs','rt950-help.mjs','rt950-sections.mjs','radio-bookmark.mjs','file-tools.mjs','uv32-classic.mjs','uv32-classic-ui.mjs','uv32-firmware.mjs','uv32-codec.mjs','uv32-files.mjs','uv32-dat.mjs','uv32-dat-image.mjs','uat-uv32-image.mjs','uat-uv32-serial.mjs','uat-uv32-capture.mjs','uat-uv32-edit.mjs','uat-uv32-help.mjs','uat-uv32-tones.mjs','uv32-ranges.mjs','uat-uv32-workspace.mjs','uat-uv32-ui.mjs'])await writeFile('dist/'+file,await readFile('scripts/'+file,'utf8'));
+for(const file of [...bluetoothModules,'cps-nrbf.mjs','rt950-native-defaults.mjs','rt950-native.mjs','rt950-models.mjs','rt950-serial.mjs','rt950-import.mjs','rt950-core.mjs','rt950-channels.mjs','rt950-chirp.mjs','rt950-workspace.mjs','rt950-factory.mjs','rt950-forms.mjs','rt950-help.mjs','rt950-sections.mjs','radio-bookmark.mjs','file-tools.mjs','uv32-classic.mjs','uv32-classic-ui.mjs','uv32-firmware.mjs','uv32-codec.mjs','uv32-files.mjs','uv32-dat.mjs','uv32-dat-image.mjs','uat-uv32-image.mjs','uat-uv32-serial.mjs','uat-uv32-capture.mjs','uat-uv32-edit.mjs','uat-uv32-help.mjs','uat-uv32-tones.mjs','uv32-ranges.mjs','uv32-keys.mjs','uv32-names.mjs','uv32-pictures.mjs','uv32-book.mjs','uat-uv32-workspace.mjs','uat-uv32-ui.mjs'])await writeFile('dist/'+file,await readFile('scripts/'+file,'utf8'));
 // A page and its dependencies must all use the same browser cache key.
 for(const file of [...(await readdir('dist')).filter(name=>name.endsWith('.mjs')),'scripts/mini5-serial.mjs','read-test/reader.mjs','read-test/memory.mjs']){
  const path='dist/'+file;

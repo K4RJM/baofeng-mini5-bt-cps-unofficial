@@ -1,3 +1,4 @@
+import {decodeDisplay} from './uv32-pictures.mjs';
 import {limitsKey,rangeCapable,decode as decodeRanges,exchange as rangeExchange} from './uv32-ranges.mjs';
 import {identifyUv32Firmware,classicVersion,classicLine,hasClassicProfile,readProfile} from './uv32-classic.mjs';
 // UAT-only UV-32 cable read and write.
@@ -117,6 +118,8 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
      onProfile(version,null);
      if(rangeCapable(version))report[limitsKey]={version,port,data:decodeRanges(await classicLine(send,next,'?HR3'))};
      if(hasClassicProfile(version))onProfile(version,await readProfile(command=>classicLine(send,next,command)));
+     if(version==='1.1.78'&&report[limitsKey])
+      report[limitsKey].powerDisplay=decodeDisplay(await classicLine(send,next,'?HR4'));
     }
    }catch(error){report.classicProbeError=error.message;}
    check();
@@ -127,7 +130,7 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
 }
 
 // CHIRP's UV-32 upload sends every 64-byte block in the four image regions.
-export async function writeUv32SerialImage(port,baseline,editedImage,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{},requireClassic=false}={}){
+export async function writeUv32SerialImage(port,baseline,editedImage,{signal,progress=()=>{},timeoutMs=4000,onTrace=()=>{},requireClassic=false,namesVersion=null}={}){
  const original=uv32ImageFromHex(baseline?.kind==='uv32-chirp-image'?baseline.wireHex:openUv32Capture(baseline).wireHex);
  const editedHex=uv32ImageToHex(editedImage),changes=changedUv32Blocks(original,editedImage);
  const report={kind:'uv32-cable-write-v1',stage:'identifying',completed:false,identity:null,changedBlocks:changes.length,completedBlocks:0,totalBlocks:526};
@@ -140,7 +143,11 @@ export async function writeUv32SerialImage(port,baseline,editedImage,{signal,pro
  try{
   await port.open({baudRate:UV32_SERIAL_BAUD,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});globalThis.dispatchEvent?.(new Event('hamrx-cable-open'));opened=true;
   reader=port.readable.getReader();writer=port.writable.getWriter();
-  if(requireClassic&&!await identifyUv32Firmware(send,async()=> (await exact(1))[0]))throw Error('The selected cable did not identify a Classic radio.');
+  if(requireClassic||namesVersion){
+   const version=await identifyUv32Firmware(send,async()=> (await exact(1))[0]);
+   if(!version)throw Error('The selected cable did not identify a Classic radio.');
+   if(namesVersion&&namesVersion!==version)throw Error('Classic version changed. Use Read Cable again before writing longer names.');
+  }
   await send(magic);if((await exact(1))[0]!==6)throw Error('UV-32 cable identification not acknowledged');
   await send(Uint8Array.of(0x46));await exact(16);
   await send(Uint8Array.of(0x4d));report.identity=new TextDecoder('ascii').decode(await exact(7));

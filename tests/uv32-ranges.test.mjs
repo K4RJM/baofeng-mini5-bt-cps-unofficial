@@ -7,7 +7,7 @@ test('Classic VFO independent limits, fallback, precision and step labels',()=>{
  assert.deepEqual(decode('#HR3 '+packet(bytes)),bytes);
  assert.deepEqual([...encode([null,['445','447']]).slice(0,8)],Array(8).fill(0));
  for(const a of ['99','145.000001','145e0','','-1','600','149'])assert.throws(()=>encode([[a,'148'],null]));
- for(const v of ['1.1.61','1.1.62','1.1.63','1.1.64'])assert.equal(rangeCapable(v),true);
+ for(const v of ['1.1.61','1.1.62','1.1.63','1.1.64','1.1.75','1.1.76','1.1.77','1.1.78'])assert.equal(rangeCapable(v),true);
  assert.equal(steps.length,8);assert.equal(rangeCapable('1.1.58'),false);
  assert.equal(packet(new TextEncoder().encode('123456789')).slice(-4),'29B1');
 });
