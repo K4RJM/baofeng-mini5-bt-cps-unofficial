@@ -1,11 +1,17 @@
-import {mkdir,copyFile,writeFile} from 'node:fs/promises';
-const files=['rdt-import.mjs','docs/RDT-IMPORT.md','csv-import.mjs','docs/CSV-IMPORT.md','image-files.mjs','docs/IMG-COMPATIBILITY.md','index.html','style.css','radio.svg','app.mjs','scripts/mini5-serial.mjs','connection-recovery.mjs','radio-help.mjs','channel-import.mjs','channel-import-ui.mjs','fields.mjs','channels.mjs','dat.mjs','validation.mjs','writer.mjs','radio-encoder.mjs','radio-decoder.mjs','schemas.json','function-options.json','editor-options.json','name-charset.json','defaults.json','read-test/reader.mjs','read-test/memory.mjs','LICENSE','README.md','docs/SAFETY.md','docs/REPEATERBOOK.md','docs/VERIFICATION.md','docs/protected-core.json','docs/AUDIT-REMEDIATION.md','docs/F02-F03-EVIDENCE-2026-10-15.md','docs/F07-EVIDENCE-2026-10-15.md','docs/DEPLOYMENT.md','docs/CODEX-PROGRESS.md','docs/F06-EVIDENCE-2026-10-16.md','docs/F05-IDENTITY-POLICY.md','docs/F01-FACTORY-COMPATIBILITY.md','docs/F08-EVIDENCE.md','docs/F10-DEADLINES.md'];
-files.push('docs/KNOWN-LIMITATIONS.md','docs/F13-COVERAGE.md',);
+import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
+const files=['rdt-import.mjs','docs/RDT-IMPORT.md','csv-import.mjs','docs/CSV-IMPORT.md','image-files.mjs','docs/IMG-COMPATIBILITY.md','index.html','style.css','radio.svg','app.mjs','scripts/mini5-serial.mjs','connection-recovery.mjs','radio-help.mjs','channel-import.mjs','channel-import-ui.mjs','fields.mjs','channels.mjs','dat.mjs','validation.mjs','writer.mjs','radio-encoder.mjs','radio-decoder.mjs','schemas.json','function-options.json','editor-options.json','name-charset.json','defaults.json','read-test/reader.mjs','read-test/memory.mjs','LICENSE','docs/SAFETY.md','docs/KNOWN-LIMITATIONS.md'];
 files.push('channel-workspace.mjs','channel-inline-ui.mjs','assets/mini5-blue.png','assets/uv32-blue.jpg','assets/uv32-front.webp','assets/uv32-cps-defaults.dat','assets/bj9000.jpg','assets/rt950pro-controls.jpg','assets/favicon.svg');await mkdir('dist/assets',{recursive:true});
 await mkdir('dist/scripts',{recursive:true});await mkdir('dist/read-test',{recursive:true});await mkdir('dist/docs',{recursive:true});
-files.push('assets/Ham-Rx_Classic_Flasher_1.1.78.html','assets/Ham-Rx_Classic_1.1.78_Source.zip','assets/uv32-classic-screen.png','assets/uv32-stock-screen.svg');
-files.push('help-layout.css','help-manuals.mjs','docs/document.css','docs/AUDIT-2026-10-14.md');
-await mkdir('dist/docs/manuals',{recursive:true});files.push('docs/manuals/UV32-Classic-1.1.78.pdf','docs/manuals/UV32-Classic-v1.0.pdf','docs/manuals/ham-rx-cps-user-guide-v20.27.pdf','docs/manuals/README.md');
+files.push('assets/Ham-Rx_Classic_Flasher_1.1.82.html','assets/Ham-Rx_Classic_1.1.82_Source.zip','assets/uv32-classic-screen.png','assets/uv32-stock-screen.svg');
+files.push('help-layout.css','help-manuals.mjs','docs/document.css');
+await mkdir('dist/docs/manuals',{recursive:true});files.push('docs/manuals/UV32-Classic-1.1.78.pdf','docs/manuals/UV32-Classic-v1.0.pdf','docs/manuals/ham-rx-cps-user-guide-v20.27.pdf');
 await mkdir('dist/vendor/pdfjs',{recursive:true});files.push('docs/manuals/viewer.html','docs/manuals/viewer.css','docs/manuals/viewer.mjs','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/LICENSE','vendor/pdfjs/README.md');
-for(const file of files)await copyFile(file,'dist/'+file);
+// Only include reader-facing guides. Keep link text when a target is outside this site.
+for(const file of files){
+ if(file.startsWith('docs/')&&file.endsWith('.md')){
+  const guide=await readFile(file,'utf8');
+  await writeFile('dist/'+file,guide.replace(/\[([^\]\n]+)\]\(([^)\n]+)\)/g,(link,label,target)=>
+   /^(?:https?:|mailto:|#)/i.test(target)||files.includes('docs/'+target.split('#')[0])?link:label));
+ }else await copyFile(file,'dist/'+file);
+}
 await writeFile('dist/.nojekyll','');console.log('GitHub Pages artifact prepared: dist/ ('+files.length+' files)');

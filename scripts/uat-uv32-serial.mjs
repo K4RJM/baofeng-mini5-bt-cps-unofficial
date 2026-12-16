@@ -1,4 +1,4 @@
-import {decodeDisplay} from './uv32-pictures.mjs';
+import {decodeDisplay,hasPowerDisplay} from './uv32-pictures.mjs';
 import {limitsKey,rangeCapable,decode as decodeRanges,exchange as rangeExchange} from './uv32-ranges.mjs';
 import {identifyUv32Firmware,classicVersion,classicLine,hasClassicProfile,readProfile} from './uv32-classic.mjs';
 // UAT-only UV-32 cable read and write.
@@ -118,7 +118,7 @@ async function readUv32SerialRegions(port,regions,{signal,progress=()=>{},timeou
      onProfile(version,null);
      if(rangeCapable(version))report[limitsKey]={version,port,data:decodeRanges(await classicLine(send,next,'?HR3'))};
      if(hasClassicProfile(version))onProfile(version,await readProfile(command=>classicLine(send,next,command)));
-     if(version==='1.1.78'&&report[limitsKey])
+     if(hasPowerDisplay(version)&&report[limitsKey])
       report[limitsKey].powerDisplay=decodeDisplay(await classicLine(send,next,'?HR4'));
     }
    }catch(error){report.classicProbeError=error.message;}

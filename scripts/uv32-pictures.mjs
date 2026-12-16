@@ -61,7 +61,7 @@ export function frame(slot,seq,data){
 }
 export async function upload(ask,slot,data,progress=()=>{},version="1.1.75"){
  const header=frame(slot,0,data);
- if(!['1.1.75','1.1.76','1.1.77','1.1.78'].includes(version)||await ask('?CLASSIC')!=='#CLASSIC READY '+version)throw Error('Use Read Cable with Classic 1.1.75 through 1.1.78.');
+ if(!['1.1.75','1.1.76','1.1.77','1.1.78','1.1.79','1.1.80','1.1.81','1.1.82'].includes(version)||await ask('?CLASSIC')!=='#CLASSIC READY '+version)throw Error('Use Read Cable with Classic 1.1.75 through 1.1.82.');
  for(let i=0;i<=bytes/32;i++){
   const reply=await ask(i?frame(slot,i,data):header);
   if(reply!==(i===bytes/32?'#PIY':'#PIK'))throw Error('Picture unconfirmed. Restart the radio, stay on Home and use Read Cable. If refused again, the slot may contain other data.');
@@ -77,10 +77,11 @@ export function decodeDisplay(line){
  }
  throw Error('Power Display could not be verified. Use Read Cable again.');
 }
+export const hasPowerDisplay=version=>version==='1.1.78'||version==='1.1.79'||version==='1.1.80'||version==='1.1.81'||version==='1.1.82';
 export async function saveDisplay(ask,state,next){
  const saved=state.powerDisplay;
- if(state.version!=='1.1.78'||!knownDisplay(saved)||!knownDisplay(next))
-  throw Error('Use Read Cable with Classic 1.1.78.');
+ if(!hasPowerDisplay(state.version)||!knownDisplay(saved)||!knownDisplay(next))
+  throw Error('Use Read Cable with Classic 1.1.78 through 1.1.82.');
  if(await ask('?CLASSIC')!=='#CLASSIC READY '+state.version)
   throw Error('Classic version changed. Use Read Cable again.');
  if(decodeDisplay(await ask('?HR4'))!==saved)
@@ -93,7 +94,7 @@ export async function saveDisplay(ask,state,next){
  return next;
 }
 function displaySelector(el,card,state){
- const enabled=state?.version==='1.1.78'&&knownDisplay(state.powerDisplay)&&state.port;
+ const enabled=hasPowerDisplay(state?.version)&&knownDisplay(state.powerDisplay)&&state.port;
  let selected=enabled?state.powerDisplay:null,writing=false;
  const grid=el('div'),choices=[],bar=el('div'),save=el('button','Save display to radio'),status=el('span');
  grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label','Power Display');
@@ -124,9 +125,9 @@ function displaySelector(el,card,state){
   };
   choices.push({input,label,id});
  }
- status.textContent=enabled?'On radio · '+displayNames[selected]:state?.version==='1.1.78'?
+ status.textContent=enabled?'On radio · '+displayNames[selected]:hasPowerDisplay(state?.version)?
   'Power Display unavailable. Return to Home and use Read Cable again.':
-  'To switch here, use Read Cable with Classic 1.1.78. On Classic 1.1.75–77, switch on the radio under Menu → 4 → 2.';
+  'To switch here, use Read Cable with Classic 1.1.78 through 1.1.82. On Classic 1.1.75–77, switch on the radio under Menu → 4 → 2.';
  save.onclick=async()=>{
   if(save.disabled||state.busy||!card.isConnected)return;
   writing=state.busy=true;refresh();status.textContent='Checking the radio…';
@@ -199,7 +200,7 @@ export function mountPictures(d,content,report){
    try{await exchange(state.port,ask=>upload(ask,slot,data,(i,total)=>{
     bar.max=total;bar.value=i;label.textContent='Writing Custom '+slot+' · '+Math.floor(i*100/total)+'% · Keep USB connected';
    },state.version));}finally{await state.port.close();}
-   status.textContent='Custom '+slot+' verified. '+(state.version==='1.1.78'?'Select it under Power Display above.':'On the radio choose Menu → 4 → 2, then press OK.');
+   status.textContent='Custom '+slot+' verified. '+(hasPowerDisplay(state.version)?'Select it under Power Display above.':'On the radio choose Menu → 4 → 2, then press OK.');
   }catch(e){status.textContent='Upload incomplete. '+e.message;}
   finally{
    d.defaultView.removeEventListener('beforeunload',guard);busy.remove();
