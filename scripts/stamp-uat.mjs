@@ -48,7 +48,7 @@ if(live){
 await writeFile('dist/index.html',html);
 let app=await readFile('dist/app.mjs','utf8');
 const bluetoothImports="import {captureUv32Channels} from './uat-uv32-read.mjs';\nimport {writeUv32Bluetooth} from './uat-uv32-write.mjs';\n";
-app=bluetoothImports+"import {installUv32Reader} from './uat-uv32-ui.mjs?v=20.133';\nlet uatUv32Reader;\n"+app;
+app=bluetoothImports+"import {installUv32Reader} from './uat-uv32-ui.mjs?v=20.134';\nlet uatUv32Reader;\n"+app;
 
 app=replaceOnce(app,"$('content').inert=busy;$('tabs').inert=busy;","$('content').inert=busy;$('tabs').inert=busy;uatUv32Reader?.sync(busy);");
 app=replaceOnce(app,"$('help').onclick=()=>{tab='Radio & help';render();};","$('help').onclick=()=>{if(uatUv32Reader?.openHelp())return;tab='Radio & help';render();};");
