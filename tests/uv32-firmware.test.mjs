@@ -18,6 +18,16 @@ test('offer only changes newer than the identified Classic version',()=>{
   assert.equal(firmwareChanges('1.0').length,10);
   assert.match(firmwareChanges('1.1.57')[3][1],/requires Squelch Level/);
 });
+test('UV-32 release dialog offers the matching packaged Classic source',async()=>{
+  const file='assets/Ham-Rx_Classic_'+latestVersion+'_Source.zip';
+  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const pack=await readFile(new URL('../scripts/package.mjs',import.meta.url),'utf8');
+  const source=await readFile(new URL('../'+file,import.meta.url));
+  const key=createHash('sha256').update(source).digest('hex').slice(0,12);
+  assert.ok(pack.includes(file));
+  assert.ok(html.includes('href="'+file+'?v='+key+'" download>Classic v'+latestVersion+' source</a>'));
+  assert.ok(html.includes('Using APRS and USB KISS in Classic '+latestVersion+'</summary>'));
+});
 test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
