@@ -5,20 +5,21 @@ import {createHash} from 'node:crypto';
 import {firmwareChanges,installFirmwareUpdates,latestVersion} from '../scripts/uv32-firmware.mjs';
 
 test('offer only changes newer than the identified Classic version',()=>{
-  for(const value of [null,undefined,'','stock','1.1.x','1.1.83','1.1.84','2.0']){
+  for(const value of [null,undefined,'','stock','1.1.x','1.1.84','1.1.85','2.0']){
     assert.deepEqual(firmwareChanges(value),[]);
   }
-  assert.deepEqual(firmwareChanges('1.1.82').map(([x])=>x),['1.1.83']);
-  for(const v of ['1.1.78','1.1.79','1.1.80','1.1.81'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.83','1.1.82']);
-  for(const v of ['1.1.63','1.1.77'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.83','1.1.82','1.1.78']);
-  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58','1.1.57','1.1.4']);
-  for(const v of ['1.1.4','1.1.10','1.1.47','1.1.56'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58','1.1.57']);
-  for(const prev of ['1.1.61','1.1.62'])assert.deepEqual(firmwareChanges(prev).map(([x])=>x),['1.1.83','1.1.82','1.1.78','1.1.63']);
-  assert.deepEqual(firmwareChanges('1.1.58').map(([x])=>x),['1.1.83','1.1.82','1.1.78','1.1.63','1.1.61']);
-  assert.deepEqual(firmwareChanges('1.1.57').map(([x])=>x),['1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58']);
+  assert.deepEqual(firmwareChanges('1.1.82').map(([x])=>x),['1.1.84','1.1.83']);
+  assert.deepEqual(firmwareChanges('1.1.83').map(([x])=>x),['1.1.84']);
+  for(const v of ['1.1.78','1.1.79','1.1.80','1.1.81'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.84','1.1.83','1.1.82']);
+  for(const v of ['1.1.63','1.1.77'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.84','1.1.83','1.1.82','1.1.78']);
+  assert.deepEqual(firmwareChanges('1.1.3').map(([v])=>v),['1.1.84','1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58','1.1.57','1.1.4']);
+  for(const v of ['1.1.4','1.1.10','1.1.47','1.1.56'])assert.deepEqual(firmwareChanges(v).map(([x])=>x),['1.1.84','1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58','1.1.57']);
+  for(const prev of ['1.1.61','1.1.62'])assert.deepEqual(firmwareChanges(prev).map(([x])=>x),['1.1.84','1.1.83','1.1.82','1.1.78','1.1.63']);
+  assert.deepEqual(firmwareChanges('1.1.58').map(([x])=>x),['1.1.84','1.1.83','1.1.82','1.1.78','1.1.63','1.1.61']);
+  assert.deepEqual(firmwareChanges('1.1.57').map(([x])=>x),['1.1.84','1.1.83','1.1.82','1.1.78','1.1.63','1.1.61','1.1.58']);
   assert.deepEqual(firmwareChanges('1.1'),firmwareChanges('1.1.0'));
-  assert.equal(firmwareChanges('1.0').length,12);
-  assert.match(firmwareChanges('1.1.57')[5][1],/requires Squelch Level/);
+  assert.equal(firmwareChanges('1.0').length,13);
+  assert.match(firmwareChanges('1.1.57')[6][1],/requires Squelch Level/);
 });
 test('UV-32 release dialog offers the matching packaged Classic source',async()=>{
   const file='assets/Ham-Rx_Classic_'+latestVersion+'_Source.zip';
@@ -33,7 +34,7 @@ test('UV-32 release dialog offers the matching packaged Classic source',async()=
 test('integrated installer matches the checked release file',async()=>{
   const path=new URL('../assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html',import.meta.url);
   const bytes=await readFile(path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'ca496484687a6cacf248119f5154fe591577e31dab53cca53a01441ae243526f');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'bca91b711ede8b0255bc1d29fe364d481df91bade94215f0c0db34b8ca5cb528');
 });
 
 test('UV-32 offers a confirmed install only after a real unidentified read, without changing Classic updates',t=>{
@@ -67,7 +68,7 @@ test('UV-32 offers a confirmed install only after a real unidentified read, with
   byId('uv32FirmwareClose').onclick();banner.onclick();
   assert.ok(!consent.checked&&start.disabled);
   consent.checked=true;consent.onchange();start.onclick();
-  assert.equal(released,1);assert.equal(loader.child.src,'assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=ca496484687a');
+  assert.equal(released,1);assert.equal(loader.child.src,'assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=bca91b711ede');
   assert.match(byId('uv32FirmwareMessage').textContent,/factory firmware/);
   byId('uv32FirmwareClose').onclick();
   fw.sync(false,false);assert.ok(banner.hidden&&menu.hidden);
@@ -76,7 +77,7 @@ test('UV-32 offers a confirmed install only after a real unidentified read, with
   assert.equal(banner.textContent,'Firmware update available');
   banner.onclick();assert.ok(warning.hidden&&!start.disabled);
   byId('uv32FirmwareClose').onclick();
-  for(version of [latestVersion,'1.1.84']){fw.sync(true,false);assert.ok(banner.hidden);}
+  for(version of [latestVersion,'1.1.85']){fw.sync(true,false);assert.ok(banner.hidden);}
   version=latestVersion;menu.onclick();assert.match(byId('uv32FirmwareVersions').textContent,/Current$/);
   assert.ok(start.hidden);byId('uv32FirmwareClose').onclick();
   version=null;read=false;fw.sync(true,false);assert.ok(banner.hidden);

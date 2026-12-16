@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.84','Daylight, Paper and Mint now use 20% darker background and footer colors. Text, active icons and the three dark themes keep their original colors. Press Menu → 4 → 0 to select a theme.'],
   ['1.1.83','Disabled icons now match Classic’s contrast across all six themes. The status row has even spacing. A taller five-second waveform replaces the separate audio bar and graph heading. The S-meter stays visible. Press Menu → 4 → 0 to select a theme.'],
   ['1.1.82','Menu → 4 → 0 opens Theme. Choose Classic, Phosphor or Violet for a dark screen, or Daylight, Paper or Mint for a lighter one. Use the knob or arrows and press OK to save. The light themes have stronger tints and darker small print. Hide the subchannel with Menu → 4 → 7. Choose Waveform or Signal History for calls under Menu → 3 → 1 → 7 RX Graph. Between calls you see signal history or, while scanning, Last heard. Keep USB connected through all 36 display blocks.'],
   ['1.1.78','Read Cable, then open Optional settings → Power Display. Switch between Ham-Rx, Baofeng, Custom 1 and Custom 2 or show battery voltage. Save the choice and restart. You can also use Menu → 4 → 2. This release includes numbered menus, editable keys, faster frequency redraws and up to 16 characters for Classic names that fit the screen. Keep USB connected until the display checks finish.'],
@@ -14,7 +15,7 @@ const releases=[
   ['1.1','Program the eight key assignments, GPS systems, scan resume delay and APRS beacon settings from Ham-Rx.']
 ];
 export const latestVersion=releases[0][0];
-const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=ca496484687a';
+const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=bca91b711ede';
 
 function versionParts(version){
   if(typeof version!=='string'||!/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(version))return null;
