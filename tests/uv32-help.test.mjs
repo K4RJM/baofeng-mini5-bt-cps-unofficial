@@ -67,9 +67,9 @@ test('Classic key guide explains each available action with no cable or writes',
  assert.equal(all('dt').length,29);
  assert.equal(all('dd').length,29);
  assert.match(textOf(root),/Read Cable.*saved assignments/);
- assert.match(textOf(root),/172 pages/);
+ assert.match(textOf(root),/169 pages/);
  assert.match(textOf(root),/Baofeng selects the factory picture/);
- assert.equal(all('a').find(x=>x.href?.includes('Classic')).href,'docs/manuals/UV32-Classic-1.1.86.pdf');
+ assert.equal(all('a').find(x=>x.href?.includes('Classic')).href,'docs/manuals/UV32-Classic-1.1.86.pdf?v=20.139');
  const ids=keyGroups.flatMap(([,items])=>items.map(([id,msg])=>{assert.ok(msg.length>24);return id;}));
  assert.equal(new Set(ids).size,28);
  assert.deepEqual([...ids,255].sort((a,b)=>a-b),keyChoices(1));
@@ -108,7 +108,7 @@ test('unavailable assignments keep the Classic reference and never invent a save
 
 test('Classic book accepts keypad paths, aliases and document text',async()=>{
  const {lookup}=await import('../scripts/uv32-book.mjs');
- for(const [q,page] of [['Menu 5-2',56],['4 0',51],['FM Watch',102],['startup screen',44],['CH 001',46],['7-7-6',94],['VIOLET',52]])assert.equal(lookup(q,[])[0],page,q);
+ for(const [q,page] of [['Menu 5-2',56],['4 0',51],['FM Watch',102],['startup screen',44],['CH 001',46],['7-7-6',94],['VIOLET',52],['2m',131],['70 cm',132],['1.25 m',133]])assert.equal(lookup(q,[])[0],page,q);
  assert.deepEqual(lookup('special phrase',[' test special phrase in body ']),[1]);
  assert.deepEqual(lookup('   ',[]),[]);
 });
