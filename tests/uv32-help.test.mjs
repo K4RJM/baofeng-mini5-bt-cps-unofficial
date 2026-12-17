@@ -69,7 +69,7 @@ test('Classic key guide explains each available action with no cable or writes',
  assert.match(textOf(root),/Read Cable.*saved assignments/);
  assert.match(textOf(root),/169 pages/);
  assert.match(textOf(root),/Baofeng selects the factory picture/);
- assert.equal(all('a').find(x=>x.href?.includes('Classic')).href,'docs/manuals/UV32-Classic-1.1.94.pdf?v=20.147');
+ assert.equal(all('a').find(x=>x.href?.includes('Classic')).href,'docs/manuals/UV32-Classic-1.1.94.pdf?v=20.147.1');
  const ids=keyGroups.flatMap(([,items])=>items.map(([id,msg])=>{assert.ok(msg.length>24);return id;}));
  assert.equal(new Set(ids).size,28);
  assert.deepEqual([...ids,255].sort((a,b)=>a-b),keyChoices(1));
