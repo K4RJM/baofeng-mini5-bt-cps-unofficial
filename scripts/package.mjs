@@ -15,3 +15,6 @@ for(const file of files){
  }else await copyFile(file,'dist/'+file);
 }
 await writeFile('dist/.nojekyll','');console.log('GitHub Pages artifact prepared: dist/ ('+files.length+' files)');
+
+await mkdir('dist/manual/uv32',{recursive:true});
+await copyFile('manual/uv32/index.html','dist/manual/uv32/index.html');

@@ -93,7 +93,7 @@ export function mountBook(d,workspace){
  pdf.href=manual;pdf.target='_blank';pdf.rel='noopener';
  shelf.append(intro,open,pdf);workspace.append(shelf);
 }
-async function openBook(d){
+export async function openBook(d){
  const win=d.defaultView,dialog=el(d,'dialog'),header=el(d,'div'),footer=el(d,'div'),stage=el(d,'div');
  dialog.setAttribute('aria-label','UV-32 Classic manual');dialog.className='uv-book';dialog.id='uv32ClassicBook';
  const style=el(d,'style',[

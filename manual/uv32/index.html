@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Ham-Rx Classic | UV-32 searchable owner's manual</title>
+<meta name="description" content="Read, search or download the 169-page Ham-Rx Classic manual for the Baofeng UV-32. No radio connection needed.">
+<meta property="og:title" content="Ham-Rx Classic • UV-32 Owner’s Manual">
+<meta property="og:description" content="169 illustrated pages. Search the manual, turn the pages or save the PDF.">
+<meta property="og:image" content="https://k4rjm.github.io/ham-rx/assets/uv32-classic-screen.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui;color:#f4f8ff;background:#081625}
+main{max-width:42rem;margin:15vh auto;padding:1.5rem}main a{color:#79d6ff}
+button,select,input,.uv-bar a{font:inherit;max-width:100%;min-width:0;padding:6px 10px;background:#183655;color:white;border:1px solid #6588a9;border-radius:6px}
+button,.uv-bar a{cursor:pointer}main button{background:#075bcc;margin-right:12px}
+@media(max-width:620px){.uv-book .uv-bar{font-size:14px;padding:6px;gap:5px}.uv-bar select{max-width:100%}}
+</style></head><body>
+<main><p>Ham-Rx Classic · Baofeng UV-32</p><h1>Owner’s manual</h1>
+<p>Search 169 pages, choose a chapter or swipe to turn the page.</p>
+<button id="read" hidden>Open flipbook</button><a href="docs/manuals/UV32-Classic-1.1.94.pdf" download>Download PDF</a>
+<p><a href="./?radio=uv32">Open UV-32 programmer</a></p></main>
+<script type="module">
+import {openBook} from './uv32-book.mjs?v=manual152';
+const read=document.getElementById('read');
+read.hidden=false;
+read.onclick=()=>openBook(document);
+openBook(document);
+</script></body></html>
