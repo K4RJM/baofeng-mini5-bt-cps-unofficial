@@ -146,6 +146,28 @@ export async function openBook(d){
   if(pdf&&Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]();}
  };
  d.addEventListener('keydown',navigate);
+ let drag=null,blockClick=false;
+ stage.onpointerdown=e=>{
+  blockClick=false;
+  if(e.pointerType!=='mouse'||e.button!==0||percent<=100)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};
+ };
+ stage.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!(e.buttons&1)){drag=null;return;}
+  const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+  if(!blockClick&&Math.abs(dx)+Math.abs(dy)<5)return;
+  if(!blockClick)stage.setPointerCapture(e.pointerId);
+  blockClick=true;stage.style.cursor='grabbing';
+  stage.scrollLeft=drag.left+dx;stage.scrollTop=drag.top+dy;
+ };
+ stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=()=>{
+  drag=null;stage.style.cursor=percent>100?'grab':'';
+ };
+ stage.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopPropagation();blockClick=false;}
+ },true);
+ stage.ondragstart=()=>!drag;
  stage.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null;};
  stage.ontouchend=e=>{
   const end=e.changedTouches[0];
@@ -162,7 +184,7 @@ export async function openBook(d){
   const width=stage.clientWidth-2,height=stage.clientHeight-2;
   const wide=width>=970;
   minus.disabled=percent===50;plus.disabled=percent===250;reset.textContent=percent+'%';
-  stage.style.overflowX=percent>100?'auto':'hidden';
+  stage.style.cursor=percent>100?'grab':'';stage.style.overflowX=percent>100?'auto':'hidden';
   stage.style.justifyContent='safe center';
   const cover=page===1;size.hidden=cover;zoom.disabled=cover;
   size.textContent=fit?'Fit width':'Fit page';
