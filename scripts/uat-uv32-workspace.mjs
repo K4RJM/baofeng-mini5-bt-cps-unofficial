@@ -3,9 +3,9 @@ import {nameChoice,nameHint} from './uv32-names.mjs';
 import {keyCapable} from './uv32-keys.mjs';
 import {mountRanges,steps,limitsKey} from './uv32-ranges.mjs';
 // UAT UV-32 views use Ham-Rx's existing navigation, card, and channel table.
-import {renderUv32Help} from './uat-uv32-help.mjs?v=20.137';
+import {renderUv32Help} from './uat-uv32-help.mjs?v=20.138';
 import {BACKLIGHT} from './uv32-classic.mjs';
-import {renderClassicSettings,renderAdvancedClassic} from './uv32-classic-ui.mjs?v=20.137';
+import {renderClassicSettings,renderAdvancedClassic} from './uv32-classic-ui.mjs?v=20.138';
 import {UV32_SETTING_OPTIONS} from './uat-uv32-edit.mjs?v=20.55c';
 import {emptyUv32Readout} from './uat-uv32-image.mjs';
 import {UV32_TONES,addUv32ToneOptions} from './uat-uv32-tones.mjs?v=20.61';
@@ -137,7 +137,7 @@ export function createUv32Workspace({document:d,select,getCapture,onEdit,onUndo,
   $('sourceTag').textContent=capture?(capture.kind==='uv32-channel-file'?'UV-32 channel file':capture.kind==='uv32-channel-read-v1'?'UV-32 Bluetooth read':capture.kind==='uv32-cable-full-read-v1'?'UV-32 full read':'UV-32 file'):'Blank UV-32 workspace';
   $('brandTitle').textContent='Baofeng UV-32';
   if(getClassic?.().version)$('sourceTag').textContent+=' · Classic v'+getClassic().version+' · APRS Beacon';
-  const image=$('brandRadioImage');image.src='assets/uv32-front.webp';image.alt='Baofeng UV-32';image.parentElement.classList.add('uv32-brand-image');
+  const image=$('brandRadioImage');image.src='assets/uv32-hamrx.svg';image.alt='Baofeng UV-32';image.parentElement.classList.add('uv32-brand-image');
   const nav=$('tabs');nav.replaceChildren();for(let i=0;i<sections.length;i++){
    const name=sections[i],item=button(icons[i]+' '+name,()=>{section=name;page=0;render();});item.classList.toggle('active',section===name);item.setAttribute('aria-current',section===name?'page':'false');nav.append(item);
   }

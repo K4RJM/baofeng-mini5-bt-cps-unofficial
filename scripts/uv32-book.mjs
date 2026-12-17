@@ -1,6 +1,83 @@
 // UV-32 Radio & help. The manual and PDF renderer ship with the programmer.
-const manual='docs/manuals/UV32-Classic-1.1.78.pdf';
-const chapters=['Cover','Contents','Radio controls','Home','Receive','Channels','Channel names','Program Channel','Tones & options','Memory scan','VFO scan','Screen & Sound','Power Display','Upload pictures','Picture recovery','Program Keys','P1/P2 labels','Bluetooth & GPS','Radio Info','APRS','Station settings','USB KISS','Backups','Quick reference','Scanning & reception','Channels & repeaters','Controls & sound','GPS & connections'];
+const manual='docs/manuals/UV32-Classic-1.1.86.pdf';
+const chapters=["Ham-Rx Classic", "Meet the UV-32", "Controls by number", "Home keys & shortcuts", "First listening session", "Read the Home screen", "Status icons & signal strength", "Numbered navigation", "Memory or VFO?", "Before you transmit", "Channels", "Select Zone", "Program Channel", "Enter a channel name", "RX & TX frequencies", "Power & bandwidth", "How repeater tones work", "CTCSS by direction", "DCS codes & polarity", "Scan Add & Busy Lockout", "Save or delete a memory", "Quick Channel", "Scan stored channels", "Scan Resume", "Resume Delay", "Set a VFO range", "Scan Memory & tone results", "Tone Search", "Scan Skip & Last Heard", "Frequency Search", "Radio Setup & Step", "Squelch & DX", "Dual Watch", "Speaker Gain", "Noise Reduction", "RX Mode", "RX Graph", "Transmit timers", "Roger, Tail & Alert", "Voice operation", "Power Save", "Receive checklist", "Screen & Sound", "Power Display", "Voice & Beep", "Show names on A and B", "Menu Timeout", "Show or hide SUB", "P1/P2 labels", "Clock format", "Choose a theme", "Dark themes", "Light themes", "Menu legibility", "Program Keys", "SK1 Short & Long", "SK2 Short & Long", "P1 Short & Long", "P2 Short & Long", "Hold Time", "Auto Lock", "Key actions \u00b7 listening", "Key actions \u00b7 tuning", "Key actions \u00b7 shortcuts", "Key actions \u00b7 station tools", "Factory Default or None", "Build a listening layout", "My key card", "Bluetooth & GPS", "Enable GPS", "Satellite systems", "Time Zone", "My Place & coordinates", "Fix and clock checks", "APRS on the UV-32", "Listen first", "Station settings", "Callsign", "Select an SSID", "My Position", "Send a beacon", "Automatic beacons", "APRS transmit power", "Read beacon status", "Stations", "Read a station report", "Weather", "Messages", "Address a message", "Write text", "Review, send or cancel", "Reply or acknowledge", "Missing replies", "KISS TNC", "USB packet connection", "Bluetooth packets", "Host transmit gate", "If packets disappear", "End an APRS session", "Tools & Info", "FM Radio", "FM Watch", "NOAA weather radio", "Alarm Mode & Alarm Tone", "Radio Info", "Reset without surprises", "A channel shows only a number", "Scan stops immediately", "Keys seem unresponsive", "Audio cuts out", "Handheld field check", "Radio menu directory", "APRS-4U companion", "Connect a radio", "Stations & map", "Radio messaging", "Internet messaging", "Hybrid & retries", "Read packet evidence", "Save a session", "Web programmer", "Read & back up", "Edit channels & banks", "Optional settings", "VFO A and B", "Startup pictures", "Write a custom picture", "Write, verify & recover", "U.S. amateur privileges", "Band plan or rule?", "Two meters", "Seventy centimeters", "Six meters and 1.25 meters", "Higher UHF bands", "Technician HF privileges", "General and Extra on HF", "Repeater field notes", "Call signs and conduct", "Other radio services", "Public packets and privacy", "Emergencies and shared use", "Sources & further reading", "A/B \u2013 APRS-4U", "APRS-IS \u2013 Base call", "Battery voltage \u2013 Channel Display", "Channel Save \u2013 CW", "DAT \u2013 Dropped", "Dual Watch \u2013 FM Watch", "Frequency \u2013 Home", "Host \u2013 kHz", "KISS \u2013 MAIN", "Memory \u2013 None", "NR \u2013 PEP", "Polarity \u2013 Repeater", "Reset \u2013 Scan Add", "Scan Skip \u2013 SSID", "Step \u2013 Tone Search", "TOT \u2013 Zone", "Channels by number", "Scan & Search by number", "Radio Setup by number", "Screen & Sound by number", "Keys and GPS by number", "APRS and tools by number", "Topic index   /   A  \u2013 FA", "Topic index   /   FI \u2013 MY", "Topic index   /   MY \u2013 RE", "Topic index   /   RO \u2013 ST", "Topic index   /   ST \u2013 WR", "How do I\u2026?", "Troubleshooting by symptom", "Pocket shortcuts"];
+const routes={"1": 11, "1-1": 12, "1-2": 13, "1-2-1": 14, "1-2-2": 15, "1-2-3": 15, "1-2-4": 16, "1-2-5": 16, "1-2-6": 17, "1-2-6-1": 18, "1-2-6-3": 18, "1-2-6-2": 19, "1-2-6-4": 19, "1-2-7": 20, "1-2-7-1": 20, "1-2-7-2": 20, "1-2-8": 21, "1-2-9": 21, "1-3": 22, "2": 23, "2-1": 23, "2-2": 24, "2-3": 25, "2-4": 26, "2-5": 27, "2-6": 28, "2-6-1": 28, "2-6-2": 28, "2-7": 29, "2-8": 30, "3": 31, "3-1": 31, "3-1-1": 31, "3-1-2": 32, "3-1-3": 33, "3-1-4": 34, "3-1-5": 35, "3-1-6": 36, "3-1-7": 37, "3-2": 38, "3-2-1": 38, "3-2-2": 38, "3-2-3": 39, "3-2-4": 39, "3-2-5": 39, "3-3": 40, "3-3-1": 40, "3-3-2": 40, "3-3-3": 40, "3-4": 41, "4": 43, "4-1": 43, "4-2": 44, "4-3": 45, "4-4": 45, "4-5": 46, "4-5-1": 46, "4-5-2": 46, "4-6": 47, "4-7": 48, "4-8": 49, "4-9": 50, "4-0": 51, "4-0-1": 52, "4-0-4": 52, "4-0-6": 52, "4-0-2": 53, "4-0-3": 53, "4-0-5": 53, "5": 66, "5-1": 56, "5-2": 56, "5-3": 57, "5-4": 57, "5-5": 58, "5-6": 58, "5-7": 59, "5-8": 59, "5-9": 60, "5-0": 61, "6": 69, "6-1": 69, "6-2": 70, "6-3": 71, "6-4": 72, "7": 75, "7-7": 77, "7-7-1": 78, "7-7-2": 79, "7-6": 80, "7-6-3": 80, "7-2": 81, "7-7-3": 82, "7-7-4": 82, "7-7-5": 83, "7-3": 85, "7-5": 87, "7-4": 88, "7-4-1": 89, "7-1": 94, "7-7-6": 94, "8": 100, "8-1": 101, "8-2": 102, "8-3": 103, "8-4": 104, "8-5": 104, "8-6": 105, "8-7": 106};
+const synonyms={
+ 'startup screen':44,'boot logo':44,'power on display':44,'splash screen':44,'startup logo':44,
+ 'channel names':46,'ch 001':46,'channel number':46,'fm watch':102,'program keys':55,'programmable keys':55,
+ 'no sound':110,'scan limits':26,'simplex':15,'license':129,'licence':129,'aprs 4u':113,'theme':51,'violet':52,'phosphor':52,'mint':53,'daylight':53,'paper':53,'classic theme':52,'tones':17,
+ 's meter':7,'screen brightness':43,'amateur bands':129,'side keys':55,'last heard':29,'gps fix':74
+};
+function norm(s){return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();}
+export function lookup(input,body){
+ const q=norm(input);
+ if(!q)return [];
+ const path=q.replace(/^menu /,'').replaceAll(' ','-');
+ const direct=routes[path]||synonyms[q],parts=q.split(' ');
+ if(routes[path]&&/^\d+(?: \d+)*$/.test(q.replace(/^menu /,'')))return [routes[path]];
+ const result=[];
+ for(let i=0;i<chapters.length;i++){
+  const title=norm(chapters[i]),text=body[i]||'';
+  const pos=text.indexOf(' '+q+' ');
+  const rank=i+1===direct?0:title===q?1:title.includes(q)?2:pos>=0?3:parts.every(word=>text.includes(' '+word+' '))?4:text.includes(q)?5:6;
+  if(rank<6)result.push({page:i+1,rank});
+ }
+ return result.sort((a,b)=>a.rank-b.rank).map(x=>x.page);
+}
+function finder(d,dialog,go){
+ const bar=el(d,'div'),q=el(d,'input'),status=el(d,'span'),excerpt=el(d,'div'),results=el(d,'select');
+ const button=(s,cb)=>{const b=el(d,'button',s);b.type='button';b.onclick=cb;return b;};
+ const back=button('‹',()=>move(-1)),forward=button('›',()=>move(1)),clear=button('Clear',()=>{q.value='';find();q.focus();});
+ bar.className='uv-bar uv-find';excerpt.className='uv-excerpt';status.setAttribute('aria-live','polite');
+ back.setAttribute('aria-label','Previous match');forward.setAttribute('aria-label','Next match');
+ results.setAttribute('aria-label','Matching pages');q.setAttribute('aria-label','Search manual');
+ q.type='search';q.placeholder='Search pages or enter 5-2';q.autocomplete='off';
+ bar.append(q,back,status,forward,results,clear,excerpt);
+ const body=[],raw=[];
+ let hits=[],at=0,timer,ready=false;
+ function update(){
+  const page=hits[at],query=q.value.trim();
+  status.textContent=query?(hits.length?(at+1)+' / '+hits.length:ready?'No matches':'Searching…'):ready?'':'Indexing…';
+  back.disabled=forward.disabled=hits.length<2;
+  results.hidden=!page;clear.hidden=!query;excerpt.hidden=!query;
+  excerpt.replaceChildren();
+  if(!page){if(query)excerpt.textContent=ready?'Try a shorter word, a menu number or another spelling.':'Reading PDF text…';return;}
+  results.value=String(page);
+  const text=raw[page-1]||chapters[page-1],index=text.toLowerCase().lastIndexOf(query.toLowerCase());
+  if(index<0)excerpt.textContent='Page '+page+' · '+chapters[page-1]+'   '+text.slice(0,95);
+  else excerpt.append((index>40?'…':'')+text.slice(Math.max(0,index-40),index),el(d,'mark',text.slice(index,index+query.length)),text.slice(index+query.length,index+query.length+95));
+ }
+ function move(step){
+  clearTimeout(timer);
+  if(!hits.length)return;
+  at=(at+step+hits.length)%hits.length;update();go(hits[at]);
+ }
+ function find(){
+  clearTimeout(timer);at=0;hits=lookup(q.value,body);
+  results.replaceChildren(...hits.map(p=>{const o=el(d,'option',p+' · '+chapters[p-1]);o.value=String(p);return o;}));
+  update();go(hits[0]);
+ }
+
+ results.onchange=()=>{at=hits.indexOf(+results.value);move(0);};
+ q.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();if(timer){clearTimeout(timer);timer=null;find();}else move(e.shiftKey?-1:1);}
+  if(e.key==='Escape'&&q.value){e.preventDefault();clear.click();}
+ };
+ 
+ q.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{timer=null;find();},135);};
+ update();
+ return {bar,q,stop:()=>clearTimeout(timer),query:()=>q.value.trim().toLowerCase(),async index(pdf){
+   for(let i=1;i<=pdf.numPages;i++){
+    if(!dialog.open)return;
+    const p=await pdf.getPage(i);
+    raw.push((await p.getTextContent()).items.filter(v=>v.str&&v.transform[5]>45&&v.transform[5]<744).map(v=>v.str).join(' ').replace(/\s+/g,' '));
+    body.push(' '+norm(raw.at(-1))+' ');
+   }
+   ready=true;
+   if(q.value)find();else update();
+ }};
+}
+
 export function spread(number,total,wide){
  const page=Math.min(total,Math.max(1,number));
  if(!wide||page===1)return [page];
@@ -11,7 +88,7 @@ function el(d,tag,text=''){const n=d.createElement(tag);n.textContent=text;retur
 export function mountBook(d,workspace){
  const shelf=el(d,'section'),intro=el(d,'div'),open=el(d,'button','Open flipbook'),pdf=el(d,'a','Printable PDF ↗');
  shelf.className='card uv32-classic-manual';shelf.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;border-left:4px solid #1386ed';
- intro.style.flex='1 1 17rem';intro.append(el(d,'h3','Ham-Rx Classic · UV-32'),el(d,'p','Illustrated owner’s manual · 1.1.78 · 28 pages'));
+ intro.style.flex='1 1 17rem';intro.append(el(d,'h3','Ham-Rx Classic · UV-32'),el(d,'p','Searchable owner’s manual · 1.1.86 · 172 pages'));
  open.className='primary';open.type='button';open.onclick=()=>openBook(d);
  pdf.href=manual;pdf.target='_blank';pdf.rel='noopener';
  shelf.append(intro,open,pdf);workspace.append(shelf);
@@ -38,18 +115,21 @@ async function openBook(d){
  const prev=btn('← Previous',()=>go(shown[0]-1)),next=btn('Next →',()=>go(shown.at(-1)+1));
  const zoom=btn('One page',()=>{single=!single;go(current);});
  header.className=footer.className='uv-bar';stage.className='uv-stage';stage.tabIndex=-1;
- header.append(el(d,'strong','UV-32  /  Classic 1.1.78'),select,zoom,link,btn('Close',()=>dialog.close()));
+ header.append(el(d,'strong','UV-32  /  Classic 1.1.86'),select,zoom,link,btn('Close',()=>dialog.close()));
  footer.append(prev,counter,next);stage.textContent='Opening manual…';
- dialog.append(style,header,stage,footer);d.body.append(dialog);dialog.showModal();
+ const search=finder(d,dialog,p=>go(p||current));
+ style.textContent+='.uv-book .uv-find{padding-top:0;gap:6px}.uv-find input{min-width:0;flex:1 1 180px;max-width:360px;border:1px solid #6c8cb1;border-radius:6px;padding:7px 10px;font:16px system-ui;background:white;color:#102339}.uv-book .uv-find select{max-width:min(300px,65vw)}.uv-find [hidden]{display:none!important}.uv-excerpt{width:100%;font:13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.uv-book mark{background:#ffed74;color:black}.uv-book .uv-match{position:absolute;pointer-events:none;background:#ffcb0059;outline:1px solid #df8900}.uv-book .uv-bar button{flex:0 0 auto}@media(max-width:620px){.uv-book .uv-find input{flex-basis:122px}.uv-book .uv-bar{gap:4px;padding:4px}.uv-book .uv-bar select{min-width:0}}';
+ dialog.append(style,header,search.bar,stage,footer);d.body.append(dialog);dialog.showModal();
  let task,pdf,current=1,shown=[1],rev=0,single=false,touch,resizeTimer;
  prev.disabled=next.disabled=select.disabled=zoom.disabled=true;
  const active=new Set();
  const cancel=()=>{for(const job of active)job.cancel();active.clear();};
  const resize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>go(current),100);};
  win.addEventListener('resize',resize);
- dialog.onclose=()=>{rev++;cancel();clearTimeout(resizeTimer);win.removeEventListener('resize',resize);d.removeEventListener('keydown',navigate);task?.destroy();dialog.remove();};
+ dialog.onclose=()=>{search.stop();rev++;cancel();clearTimeout(resizeTimer);win.removeEventListener('resize',resize);d.removeEventListener('keydown',navigate);task?.destroy();dialog.remove();};
  const navigate=e=>{
-  if(!dialog.open||e.target===select||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search.q.focus();search.q.select();return;}
+  if(!dialog.open||e.target.closest?.('input,select')||e.target===select||e.altKey||e.metaKey||e.ctrlKey)return;
   const actions={ArrowLeft:()=>prev.click(),ArrowRight:()=>next.click(),Home:()=>go(1),End:()=>go(pdf.numPages)};
   if(pdf&&Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]();}
  };
@@ -86,8 +166,24 @@ async function openBook(d){
     canvas.setAttribute('aria-label','Page '+n+' · '+chapters[n-1]);sheet.append(canvas);
     const job=p.render({canvasContext:canvas.getContext('2d'),viewport:vp});active.add(job);
     try{await job.promise;}finally{active.delete(job);}
-    if(n===2)for(const annotation of await p.getAnnotations()){
-     if(annotation.subtype!=='Link'||!annotation.dest)continue;
+    const term=search.query();
+    if(term)for(const part of (await p.getTextContent()).items){
+     if(!part.str)continue;
+     const str=part.str.toLowerCase(),h=Math.hypot(part.transform[2],part.transform[3]);
+     for(let k=str.indexOf(term);k>=0;k=str.indexOf(term,k+term.length)){
+      const mark=el(d,'span');mark.className='uv-match';
+      Object.assign(mark.style,{left:100*(part.transform[4]+part.width*k/str.length)/v.width+'%',top:100*(v.height-part.transform[5]-h*.82)/v.height+'%',width:100*part.width*term.length/str.length/v.width+'%',height:110*h/v.height+'%'});
+      sheet.append(mark);
+     }
+    }
+    for(const annotation of await p.getAnnotations()){
+     if(annotation.subtype!=='Link')continue;
+     if(!annotation.dest&&annotation.url?.startsWith('https://')){
+      const a=el(d,'a'),[x1,y1,x2,y2]=v.convertToViewportRectangle(annotation.rect);
+      a.className='uv-link';a.href=annotation.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Open '+annotation.url);
+      Object.assign(a.style,{left:100*Math.min(x1,x2)/v.width+'%',top:100*Math.min(y1,y2)/v.height+'%',width:100*Math.abs(x1-x2)/v.width+'%',height:100*Math.abs(y1-y2)/v.height+'%'});sheet.append(a);continue;
+     }
+     if(!annotation.dest)continue;
      const dest=typeof annotation.dest==='string'?await pdf.getDestination(annotation.dest):annotation.dest;
      if(!dest)continue;
      const target=(Number.isInteger(dest[0])?dest[0]:await pdf.getPageIndex(dest[0]))+1;
@@ -114,6 +210,6 @@ async function openBook(d){
   lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',d.baseURI).href;
   task=lib.getDocument({url:new URL(manual,d.baseURI).href,isEvalSupported:false});
   pdf=await task.promise;
-  select.disabled=zoom.disabled=false;await go(1);
+  select.disabled=zoom.disabled=false;await go(1);search.index(pdf).catch(()=>{if(dialog.open)search.q.placeholder='Search titles or numbers';});
  }catch{if(dialog.open)stage.textContent='Could not open the flipbook. Use the PDF link above.';}
 }
