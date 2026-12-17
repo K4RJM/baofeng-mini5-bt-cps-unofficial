@@ -97,15 +97,15 @@ export async function openBook(d){
  const win=d.defaultView,dialog=el(d,'dialog'),header=el(d,'div'),footer=el(d,'div'),stage=el(d,'div');
  dialog.setAttribute('aria-label','UV-32 Classic manual');dialog.className='uv-book';dialog.id='uv32ClassicBook';
  const style=el(d,'style',[
- 'dialog#uv32ClassicBook.uv-book{box-sizing:border-box;width:min(96vw,1600px);max-width:96vw;height:92dvh;max-height:96dvh;padding:0;overflow:hidden;border:1px solid #38516a;border-radius:12px;color:#eff8ff;background:#102339}',
+ 'dialog#uv32ClassicBook.uv-book{box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0;overflow:hidden;border:1px solid #38516a;border-radius:0;color:#eff8ff;background:#102339}',
  '.uv-book[open]{display:flex;flex-direction:column}.uv-book::backdrop{background:#05111edb}',
- '.uv-book .uv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;justify-content:center}.uv-book .uv-bar strong{margin-right:auto}',
+ '.uv-book .uv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:1px;justify-content:center}.uv-book .uv-bar strong{margin-right:auto}',
  '.uv-book .uv-bar :is(button,select,a){height:auto;min-height:34px;padding:5px 10px;border:1px solid #486887;border-radius:6px;font:600 14px system-ui;background:#18344e;color:white;text-decoration:none;cursor:pointer;max-width:100%}',
  '.uv-book .uv-bar button:disabled{opacity:.45;cursor:default}.uv-book .uv-bar :focus-visible{outline:2px solid #3ce3e6}',
- '.uv-book .uv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;background:#061524;overflow:auto;touch-action:pan-y pinch-zoom;perspective:1900px}',
+ '.uv-book .uv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;background:#061524;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;perspective:1900px}',
  '.uv-book .uv-stage>div{position:relative;flex:none;box-shadow:0 10px 40px #030e1999}.uv-book canvas{display:block;width:100%;height:100%}',
  '.uv-book .uv-link{position:absolute;border:0;border-radius:0;background:transparent;min-height:0;padding:0;cursor:pointer}.uv-book .uv-link:focus-visible,.uv-book .uv-link:hover{outline:2px solid #0889ec;background:#1491f021}',
- '@media(max-width:620px){.uv-book .uv-bar{padding:6px;gap:5px}.uv-book .uv-bar strong{display:none}.uv-book .uv-bar :is(button,a,select){font-size:13px;padding:5px 7px}.uv-book .uv-bar select{max-width:45vw}}'
+ '@media(max-width:620px){.uv-book .uv-bar{padding:1px;gap:3px}.uv-book .uv-bar strong{display:none}.uv-book .uv-bar :is(button,a,select){font-size:13px;padding:5px 7px}.uv-book .uv-bar select{max-width:45vw}}'
  ].join(''));
  const btn=(text,go)=>{const node=el(d,'button',text);node.type='button';node.onclick=go;return node;};
  const select=el(d,'select'),counter=el(d,'span'),link=el(d,'a','PDF ↗');
@@ -113,14 +113,15 @@ export async function openBook(d){
  chapters.forEach((name,i)=>{const option=el(d,'option',(i+1)+' · '+name);option.value=String(i+1);select.append(option);});
  link.href=manual;link.target='_blank';link.rel='noopener';
  const prev=btn('← Previous',()=>go(shown[0]-1)),next=btn('Next →',()=>go(shown.at(-1)+1));
+ const size=btn('Fit page',()=>{fit=!fit;go(current);});
  const zoom=btn('One page',()=>{single=!single;go(current);});
  header.className=footer.className='uv-bar';stage.className='uv-stage';stage.tabIndex=-1;
- header.append(el(d,'strong','UV-32  /  Classic 1.1.94'),select,zoom,link,btn('Close',()=>dialog.close()));
+ header.append(el(d,'strong','UV-32  /  Classic 1.1.94'),select,zoom,size,link,btn('Close',()=>dialog.close()));
  footer.append(prev,counter,next);stage.textContent='Opening manual…';
  const search=finder(d,dialog,p=>go(p||current));
  style.textContent+='.uv-book .uv-find{padding-top:0;gap:6px}.uv-find input{min-width:0;flex:1 1 180px;max-width:360px;border:1px solid #6c8cb1;border-radius:6px;padding:7px 10px;font:16px system-ui;background:white;color:#102339}.uv-book .uv-find select{max-width:min(300px,65vw)}.uv-find [hidden]{display:none!important}.uv-excerpt{width:100%;font:13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.uv-book mark{background:#ffed74;color:black}.uv-book .uv-match{position:absolute;pointer-events:none;background:#ffcb0059;outline:1px solid #df8900}.uv-book .uv-bar button{flex:0 0 auto}@media(max-width:620px){.uv-book .uv-find input{flex-basis:122px}.uv-book .uv-bar{gap:4px;padding:4px}.uv-book .uv-bar select{min-width:0}}';
  dialog.append(style,header,search.bar,stage,footer);d.body.append(dialog);dialog.showModal();
- let task,pdf,current=1,shown=[1],rev=0,single=false,touch,resizeTimer;
+ let task,pdf,current=1,shown=[1],rev=0,single=true,fit=false,touch,resizeTimer;
  prev.disabled=next.disabled=select.disabled=zoom.disabled=true;
  const active=new Set();
  const cancel=()=>{for(const job of active)job.cancel();active.clear();};
@@ -147,8 +148,10 @@ export async function openBook(d){
   if(!pdf||!dialog.open)return;
   const id=++rev,dir=Math.sign(page-current);
   cancel();current=page;
-  const width=stage.clientWidth-12,height=stage.clientHeight-12;
+  const width=stage.clientWidth-2,height=stage.clientHeight-2;
   const wide=width>=970;
+  size.textContent=fit?'Fit width':'Fit page';
+  stage.style.alignItems=fit?'center':'flex-start';
   zoom.hidden=!wide;zoom.textContent=single?'Two pages':'One page';
   shown=spread(page,pdf.numPages,wide&&!single);
   prev.disabled=shown[0]===1;next.disabled=shown.at(-1)===pdf.numPages;
@@ -158,7 +161,7 @@ export async function openBook(d){
    const leaves=await Promise.all(shown.map(async n=>{
     const p=await pdf.getPage(n);
     if(id!==rev)return;
-    const v=p.getViewport({scale:1}),scale=Math.min((width-2)/count/v.width,height/v.height);
+    const v=p.getViewport({scale:1}),scale=Math.min((width-2)/count/v.width,fit?height/v.height:Infinity);
     const vp=p.getViewport({scale:Math.max(0.1,scale)*Math.min(2,win.devicePixelRatio||1.5)});
     const sheet=el(d,'div'),canvas=el(d,'canvas');
     sheet.style.width=Math.floor(v.width*scale)+'px';sheet.style.height=Math.floor(v.height*scale)+'px';
@@ -196,6 +199,9 @@ export async function openBook(d){
    }));
    if(id!==rev)return;
    stage.replaceChildren(...leaves);
+   stage.scrollTop=0;
+   const hit=stage.querySelector('.uv-match');
+   if(hit)stage.scrollTop=Math.max(0,hit.getBoundingClientRect().top-stage.getBoundingClientRect().top-stage.clientHeight/3);
    if(!dialog.contains(d.activeElement)||d.activeElement===select)stage.focus({preventScroll:true});
    if(dir&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const leaf=dir>0?leaves.at(-1):leaves[0];
