@@ -102,7 +102,7 @@ export async function openBook(d){
  '.uv-book .uv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:1px;justify-content:center}.uv-book .uv-bar strong{margin-right:auto}',
  '.uv-book .uv-bar :is(button,select,a){height:auto;min-height:34px;padding:5px 10px;border:1px solid #486887;border-radius:6px;font:600 14px system-ui;background:#18344e;color:white;text-decoration:none;cursor:pointer;max-width:100%}',
  '.uv-book .uv-bar button:disabled{opacity:.45;cursor:default}.uv-book .uv-bar :focus-visible{outline:2px solid #3ce3e6}',
- '.uv-book .uv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;background:#061524;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;perspective:1900px}',
+ '.uv-book .uv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;background:#061524;overflow:auto;overflow-x:hidden;scrollbar-gutter:stable both-edges;min-width:0;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;perspective:1900px}',
  '.uv-book .uv-stage>div{position:relative;flex:none;box-shadow:0 10px 40px #030e1999}.uv-book canvas{display:block;width:100%;height:100%}',
  '.uv-book .uv-link{position:absolute;border:0;border-radius:0;background:transparent;min-height:0;padding:0;cursor:pointer}.uv-book .uv-link:focus-visible,.uv-book .uv-link:hover{outline:2px solid #0889ec;background:#1491f021}',
  '@media(max-width:620px){.uv-book .uv-bar{padding:1px;gap:3px}.uv-book .uv-bar strong{display:none}.uv-book .uv-bar :is(button,a,select){font-size:13px;padding:5px 7px}.uv-book .uv-bar select{max-width:45vw}}'
@@ -151,8 +151,9 @@ export async function openBook(d){
   cancel();current=page;
   const width=stage.clientWidth-2,height=stage.clientHeight-2;
   const wide=width>=970;
+  const cover=page===1;size.hidden=cover;zoom.disabled=cover;
   size.textContent=fit?'Fit width':'Fit page';
-  stage.style.alignItems=fit?'center':'flex-start';
+  stage.style.alignItems=(fit||cover)?'center':'flex-start';
   zoom.hidden=!wide;zoom.textContent=single?'Two pages':'One page';
   shown=spread(page,pdf.numPages,wide&&!single);
   prev.disabled=shown[0]===1;next.disabled=shown.at(-1)===pdf.numPages;
@@ -162,7 +163,7 @@ export async function openBook(d){
    const leaves=await Promise.all(shown.map(async n=>{
     const p=await pdf.getPage(n);
     if(id!==rev)return;
-    const v=p.getViewport({scale:1}),scale=Math.min((width-2)/count/v.width,fit?height/v.height:Infinity);
+    const v=p.getViewport({scale:1}),scale=Math.min((width-2)/count/v.width,(fit||cover)?height/v.height:Infinity);
     const vp=p.getViewport({scale:Math.max(0.1,scale)*Math.min(2,win.devicePixelRatio||1.5)});
     const sheet=el(d,'div'),canvas=el(d,'canvas');
     sheet.style.width=Math.floor(v.width*scale)+'px';sheet.style.height=Math.floor(v.height*scale)+'px';
