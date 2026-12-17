@@ -120,8 +120,9 @@ export async function openBook(d){
  footer.append(prev,counter,next);stage.textContent='Opening manual…';
  const search=finder(d,dialog,p=>go(p||current));
  style.textContent+='.uv-book .uv-find{padding-top:0;gap:6px}.uv-find input{min-width:0;flex:1 1 180px;max-width:360px;border:1px solid #6c8cb1;border-radius:6px;padding:7px 10px;font:16px system-ui;background:white;color:#102339}.uv-book .uv-find select{max-width:min(300px,65vw)}.uv-find [hidden]{display:none!important}.uv-excerpt{width:100%;font:13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.uv-book mark{background:#ffed74;color:black}.uv-book .uv-match{position:absolute;pointer-events:none;background:#ffcb0059;outline:1px solid #df8900}.uv-book .uv-bar button{flex:0 0 auto}@media(max-width:620px){.uv-book .uv-find input{flex-basis:122px}.uv-book .uv-bar{gap:4px;padding:4px}.uv-book .uv-bar select{min-width:0}}';
+ style.textContent+='@media(min-width:1250px){.uv-book[open]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.uv-book .uv-stage,.uv-book .uv-bar:last-child{grid-column:1/-1}.uv-book .uv-find{min-width:0}}';
  dialog.append(style,header,search.bar,stage,footer);d.body.append(dialog);dialog.showModal();
- let task,pdf,current=1,shown=[1],rev=0,single=true,fit=false,touch,resizeTimer;
+ let task,pdf,current=1,shown=[1],rev=0,single=false,fit=false,touch,resizeTimer;
  prev.disabled=next.disabled=select.disabled=zoom.disabled=true;
  const active=new Set();
  const cancel=()=>{for(const job of active)job.cancel();active.clear();};
