@@ -2,7 +2,7 @@
 // outside the stock codeplug, backup JSON and CHIRP/DAT export paths.
 import {packet,exchange,limitsKey} from './uv32-ranges.mjs';
 export const classicVersion=Symbol.for('hamrx.uv32.version');
-export const keyCapable=version=>version==='1.1.75'||version==='1.1.76'||version==='1.1.77'||version==='1.1.78'||version==='1.1.79'||version==='1.1.80'||version==='1.1.81'||version==='1.1.82'||version==='1.1.83'||version==='1.1.84'||version==='1.1.85';
+export const keyCapable=version=>version==='1.1.75'||version==='1.1.76'||version==='1.1.77'||version==='1.1.78'||version==='1.1.79'||version==='1.1.80'||version==='1.1.81'||version==='1.1.82'||version==='1.1.83'||version==='1.1.84'||version==='1.1.85'||version==='1.1.86';
 const names=['None','Monitor','Scan','Scan Skip',null,'FM Radio',null,'NOAA',null,'Emergency',
  'TX Power','Squelch Lvl','VFO / Mem','Switch A/B','Reverse','Bluetooth','GPS On/Off','Keypad Lock',
  'Freq Search','Select Zone','VOX On/Off','Battery Voltage','Talkaround','Hide Sub Ch',
@@ -70,7 +70,7 @@ export function mountKeys(d,parent,report){
  card.append(make('h3','Programmable Keys'));
  parent.append(card);
  if(!live||!state.keys){
-  card.append(make('p',live?'Key settings unavailable. Stop scanning and use Read Cable again.':'For SK1, SK2, P1 and P2, use Read Cable with Classic 1.1.75 through 1.1.85. Stock radios use Skey1 Short under Radio Function.','muted'));
+  card.append(make('p',live?'Key settings unavailable. Stop scanning and use Read Cable again.':'For SK1, SK2, P1 and P2, use Read Cable with Classic 1.1.75 through 1.1.86. Stock radios use Skey1 Short under Radio Function.','muted'));
   return live;
  }
  const group=make('fieldset'),table=make('div','','uv32-key-grid'),extras=make('div','','uv32-key-extras');
