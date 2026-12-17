@@ -1,5 +1,6 @@
 // Entries are ordered newest first. Each summary describes the change in that release.
 const releases=[
+  ['1.1.96','FM and narrow FM now soften noisy squelch tails during normal listening and scanning. No setup required. AM and scan timing are unchanged. Keep USB connected until all 38 blocks verify.'],
   ['1.1.94','Screen & Sound now groups Speaker Gain, Noise Reduction, Display and Clock. Use Menu → 4 → 5 → 4 for P1/P2 labels. Scan shortcuts stay fixed with No Resume. Keep USB connected until all 38 blocks verify.'],
   ['1.1.86','Power Display and the other choice lists now have keypad shortcuts. Use Menu → 4 Screen & Sound → 2 Power Display. Pick 1 Ham-Rx, 2 Voltage, 3 Baofeng, 4 Custom 1 or 5 Custom 2, then press OK. Use 1–9 and 0 for the first ten choices, then the knob or arrows. Back cancels a choice. APRS station and message lists also have shortcuts. Direct tone and frequency entry still work.'],
   ['1.1.85','Menu → 4 Screen & Sound → 5 Channel Display now lets you choose Name, Frequency or Channel Number independently for A and B. Auto Lock moves to Menu → 5 Program Keys → 0. Existing preferences are preserved. New blank Classic profiles default to Name. Menu → 1 → 2 → 1 still edits a channel name. The Theme list now supports keys 1–6. This release also improves quick key presses during screen redraws.'],
@@ -18,7 +19,7 @@ const releases=[
   ['1.1','Program the eight key assignments, GPS systems, scan resume delay and APRS beacon settings from Ham-Rx.']
 ];
 export const latestVersion=releases[0][0];
-const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=c12d200f7866';
+const installer='assets/Ham-Rx_Classic_Flasher_'+latestVersion+'.html?v=135b863c59ea';
 
 function versionParts(version){
   if(typeof version!=='string'||!/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(version))return null;

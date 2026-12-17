@@ -48,7 +48,7 @@ const svgNode=(d,tag,attributes)=>{
  return node;
 };
 const el=(d,tag,cls,text)=>{const node=d.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-import {mountBook} from './uv32-book.mjs?v=20.147';
+import {mountBook} from './uv32-book.mjs?v=20.149';
 import {classicVersion,assignment,assignedId,keyChoices,keyName,keyCapable,buttons as keyButtons,times} from './uv32-keys.mjs';
 import {limitsKey} from './uv32-ranges.mjs';
 
@@ -215,7 +215,7 @@ function renderGuide(d,target,classic,report){
  const sideKeys=svgNode(d,'g',{class:'uv32-side-keys'}),photo=svgNode(d,'svg',{'aria-label':'Front of the Baofeng UV-32',viewBox:'-48 0 588 1230'});
  photo.append(svgNode(d,'image',{href:'assets/uv32-hamrx.svg',width:633,height:1254,'aria-hidden':'true'}));// Keep the photo and hit areas intact. Use the firmware-specific display above the startup screen.
  photo.append(svgNode(d,'rect',{x:211,y:341,width:201,height:266,fill:'#000'}),
-  svgNode(d,'image',{x:213,y:342,width:198,height:264,href:classic?'assets/uv32-classic-screen.png?v=20.147':'assets/uv32-stock-screen.svg','aria-label':classic?'Classic home screen example':'Stock UV-32 analog screen example'}));
+  svgNode(d,'image',{x:213,y:342,width:198,height:264,href:classic?'assets/uv32-classic-screen.png?v=20.149':'assets/uv32-stock-screen.svg','aria-label':classic?'Classic home screen example':'Stock UV-32 analog screen example'}));
  photo.append(sideKeys);drawing.append(photo);
  const panel=el(d,'section','radio-tutorial-panel');panel.id='uv32RadioTutorialPanel';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
  const buttons=[];
