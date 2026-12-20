@@ -6,7 +6,7 @@ import {UV32_IMAGE_BYTES} from './uat-uv32-image.mjs';
 import {UV32_BLUETOOTH_IMAGE_BYTES} from './uv32-codec.mjs';
 import {rt950Models} from './rt950-models.mjs';
 import {createRt950Workspace} from './rt950-workspace.mjs';
-import {installFirmwareUpdates} from './uv32-firmware.mjs?v=20.149';
+import {mountClassic} from './uv32-uat-firmware.mjs';
 import {withNames,editName,hasNames,supportsNames,stockCopy} from './uv32-names.mjs';
 import {limitsKey} from './uv32-ranges.mjs';
 import {classicVersion} from './uv32-keys.mjs';
@@ -198,13 +198,12 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
  const firmwareButton=addFileButton('uv32FirmwareMenu','UV-32 firmware',view);
  const backupFile=addFileButton('uv32ReadBackup','↧ Save read backup',view);
  let firmwareNeedsRead=false;
- const firmware=installFirmwareUpdates({
-  document:d,menu:firmwareButton,backup:saveDat,original:backupFile,getVersion:()=>currentClassic()?.version,
-  // A file, lost connection or previous installation cannot identify this radio.
-  hasRead:()=>!!readBackup&&!fileOnly&&!firmwareNeedsRead&&!!currentClassic(),
-  releaseBluetooth:()=>{if(radio.connected)radio.disconnect();},
-  afterWrite:()=>{firmwareNeedsRead=true;classic=null;writeDevice=null;workspace.render();refresh();note('Read the UV-32 again to check the installed firmware before writing settings.');}
- });
+ const firmware=mountClassic(cableWrite,backupFile,()=>{
+  firmwareNeedsRead=true;classic=null;writeDevice=null;readBackup=null;
+  workspace.render();refresh();note('Read the UV-32 again to check the installed firmware before writing settings.');
+ },firmwareButton);
+ select.addEventListener('change',firmware.reset);
+ for(const control of [cableRead,read,importButton])control?.addEventListener('click',firmware.reset,true);
  const bluetoothWrite=bluetooth&&addFileButton('uatUv32BluetoothWrite','↑ Write Bluetooth',cableWrite);
  const gpsWarning=bluetooth&&d.createElement('p');
  if(gpsWarning){
@@ -458,7 +457,9 @@ export function installUv32Reader({radio,run,connect,message,refresh,renderMini5
  });
  if(select.value)showSelectedWorkspace();
  return {openHelp(){if(selectedFamily()){selectedFamily().help();return true;}if(select.value!=='uv32')return false;workspace.openHelp();return true;},sync(busy){const uv=select.value==='uv32';
-  firmware.sync(uv,busy);
+  firmwareButton.hidden=!uv;
+  firmwareButton.disabled=busy||!!controller||!!radio.connected;
+  if(radio.connected)firmwareButton.title='Disconnect Bluetooth to use the USB cable.';
   csv.hidden=bundle.hidden=!uv&&select.value!=='mini5';
   bundle.disabled=busy||(uv?!editedImage:$('save').disabled);
   csv.disabled=bundle.disabled||(uv&&!!pending.length);
@@ -560,7 +561,7 @@ function installSidebar(d,gpsWarning){
  news.style.cssText='display:block;padding:3px 8px;font-size:13px;color:var(--blue)';
  const help=group('Help','help','whatsNew',news);
  byId('help').textContent='ⓘ  Radio & help';
- byId('uv32FirmwareMenu').textContent='↻  Check / Install firmware';
+
  connection.after(byId('uatUv32Cancel'));
  files.querySelector('.eyebrow').hidden=true;
  files.classList.add('radio-inputs');

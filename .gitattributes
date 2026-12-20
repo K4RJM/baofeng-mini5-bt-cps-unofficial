@@ -11,3 +11,5 @@ name-charset.json -text
 read-test/reader.mjs -text
 read-test/memory.mjs -text
 assets/Ham-Rx_Classic_Flasher_*.html -text
+# Preserve the byte count and hash checked before opening the installer.
+classic-live.html -text
