@@ -2,7 +2,7 @@
 // outside the stock codeplug, backup JSON and CHIRP/DAT export paths.
 import {packet,exchange,limitsKey} from './uv32-ranges.mjs';
 export const classicVersion=Symbol.for('hamrx.uv32.version');
-export const keyCapable=version=>version==='1.1.75'||version==='1.1.76'||version==='1.1.77'||version==='1.1.78'||version==='1.1.79'||version==='1.1.80'||version==='1.1.81'||version==='1.1.82'||version==='1.1.83'||version==='1.1.84'||version==='1.1.85'||version==='1.1.86'||version==='1.1.94'||version==='1.1.96'||version==='1.1.104';
+export const keyCapable=version=>version==='1.1.75'||version==='1.1.76'||version==='1.1.77'||version==='1.1.78'||version==='1.1.79'||version==='1.1.80'||version==='1.1.81'||version==='1.1.82'||version==='1.1.83'||version==='1.1.84'||version==='1.1.85'||version==='1.1.86'||version==='1.1.87'||version==='1.1.88'||version==='1.1.89'||version==='1.1.90'||version==='1.1.91'||version==='1.1.92'||version==='1.1.93'||version==='1.1.94'||version==='1.1.95'||version==='1.1.96'||version==='1.1.97'||version==='1.1.98'||version==='1.1.99'||version==='1.1.100'||version==='1.1.101'||version==='1.1.102'||version==='1.1.103'||version==='1.1.104'||version==='1.1.105'||version==='1.1.106'||version==='1.1.107'||version==='1.1.108'||version==='1.1.109'||version==='1.1.110'||version==='1.1.111'||version==='1.1.112'||version==='1.1.113'||version==='1.1.114';
 const names=['None','Monitor','Scan','Scan Skip',null,'FM Radio',null,'NOAA',null,'Emergency',
  'TX Power','Squelch Lvl','VFO / Mem','Switch A/B','Reverse','Bluetooth','GPS On/Off','Keypad Lock',
  'Freq Search','Select Zone','VOX On/Off','Battery Voltage','Talkaround','Hide Sub Ch',
@@ -70,7 +70,7 @@ export function mountKeys(d,parent,report){
  card.append(make('h3','Programmable Keys'));
  parent.append(card);
  if(!live||!state.keys){
-  card.append(make('p',live?'Key settings unavailable. Stop scanning and use Read Cable again.':'For SK1, SK2, P1 and P2, use Read Cable with Classic 1.1.75 through 1.1.86, 1.1.94, 1.1.96 or 1.1.104. Stock radios use Skey1 Short under Radio Function.','muted'));
+  card.append(make('p',live?'Key settings unavailable. Stop scanning and use Read Cable again.':'For SK1, SK2, P1 and P2, use Read Cable with Classic 1.1.75 through 1.1.114. Stock radios use Skey1 Short under Radio Function.','muted'));
   return live;
  }
  const group=make('fieldset'),table=make('div','','uv32-key-grid'),extras=make('div','','uv32-key-extras');
