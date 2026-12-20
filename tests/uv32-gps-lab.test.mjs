@@ -43,7 +43,7 @@ test('Classic LIVE validates both files, rejects stale installations and protect
  offered.channel='LIVE';
  const panel=await open(),frame=panel.querySelector('iframe');
  assert.equal(frame.classicChannel,'LIVE');assert.ok(frame.srcdoc===original.toString());
- assert.equal(await frame.classicReleaseHead(head.buildId),'1.1.114');
+ assert.equal(await frame.classicReleaseHead(head.buildId),'1.1.115');
  offered.buildId='0'.repeat(32);
  await assert.rejects(frame.classicReleaseHead(head.buildId),/has changed/);
  let busy=true;

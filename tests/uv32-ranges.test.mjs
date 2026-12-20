@@ -7,7 +7,7 @@ test('Classic VFO independent limits, fallback, precision and step labels',()=>{
  assert.deepEqual(decode('#HR3 '+packet(bytes)),bytes);
  assert.deepEqual([...encode([null,['445','447']]).slice(0,8)],Array(8).fill(0));
  for(const a of ['99','145.000001','145e0','','-1','600','149'])assert.throws(()=>encode([[a,'148'],null]));
- for(const v of ['1.1.61','1.1.62','1.1.63','1.1.64','1.1.75','1.1.76','1.1.77','1.1.78','1.1.79','1.1.80','1.1.81','1.1.82','1.1.83','1.1.84','1.1.85','1.1.86','1.1.94','1.1.96','1.1.104','1.1.105','1.1.106','1.1.107','1.1.108','1.1.109','1.1.110','1.1.111','1.1.112','1.1.113','1.1.114'])assert.equal(rangeCapable(v),true);
+ for(const v of ['1.1.61','1.1.62','1.1.63','1.1.64','1.1.75','1.1.76','1.1.77','1.1.78','1.1.79','1.1.80','1.1.81','1.1.82','1.1.83','1.1.84','1.1.85','1.1.86','1.1.94','1.1.96','1.1.104','1.1.105','1.1.106','1.1.107','1.1.108','1.1.109','1.1.110','1.1.111','1.1.112','1.1.113','1.1.114','1.1.115'])assert.equal(rangeCapable(v),true);
  assert.equal(steps.length,8);assert.equal(rangeCapable('1.1.58'),false);
  assert.equal(packet(new TextEncoder().encode('123456789')).slice(-4),'29B1');
 });
